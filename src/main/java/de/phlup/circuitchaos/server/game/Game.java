@@ -42,6 +42,7 @@ import org.springframework.validation.annotation.Validated;
 
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -98,36 +99,7 @@ public class Game {
         log.debug("Course may have changed: {}: {}", step.name(), reason);
         List<CourseElementStub> stubList    = CourseHandler.createCourseElementStubList(course);
         CourseProperties        courseProps = course.getProperties();
-        boolean wait = (elementStubs != null && !elementStubs.equals(stubList) && step != Step.SETUP)
-                || (step == Step.OPEN_TRAPDOORS && courseProps.isTrapdoor())
-                || (step == Step.ROBOT_MOUNTED_LASER_FIRE && phase != null
-                && course.getRobots().stream().filter(CourseElement::isOnCourse).anyMatch(
-                r -> (r.hasModule(MAIN_LASER) && r.getModule(MAIN_LASER).getActiveInPhase()[phase])
-                        || (r.hasModule(DOUBLE_BARREL_LASER) && r.getModule(DOUBLE_BARREL_LASER).getActiveInPhase()[phase])
-                        || (r.hasModule(HIGH_POWER_LASER) && r.getModule(HIGH_POWER_LASER).getActiveInPhase()[phase])
-                        || (r.hasModule(REAR_LASER) && r.getModule(REAR_LASER).getActiveInPhase()[phase])))
-                || (step == Step.ROBOT_MOUNTED_PRESSURE_BEAMS_FIRE && phase != null
-                && course.getRobots().stream().filter(CourseElement::isOnCourse).anyMatch(
-                r -> r.hasModule(PRESSURE_BEAM) && r.getModule(PRESSURE_BEAM).getActiveInPhase()[phase]))
-                || (step == Step.ROBOT_MOUNTED_TRACTOR_BEAMS_FIRE && phase != null
-                && course.getRobots().stream().filter(CourseElement::isOnCourse).anyMatch(
-                r -> r.hasModule(TRACTOR_BEAM) && r.getModule(TRACTOR_BEAM).getActiveInPhase()[phase]))
-                || (step == Step.ROBOT_MOUNTED_SPIN_LEFT_BEAMS_FIRE && phase != null
-                && course.getRobots().stream().filter(CourseElement::isOnCourse).anyMatch(
-                r -> r.hasModule(SPIN_LEFT_BEAM) && r.getModule(SPIN_LEFT_BEAM).getActiveInPhase()[phase]))
-                || (step == Step.ROBOT_MOUNTED_SPIN_RIGHT_BEAMS_FIRE && phase != null
-                && course.getRobots().stream().filter(CourseElement::isOnCourse).anyMatch(
-                r -> r.hasModule(SPIN_RIGHT_BEAM) && r.getModule(SPIN_RIGHT_BEAM).getActiveInPhase()[phase]))
-                || (step == Step.ROBOT_MOUNTED_EXCHANGE_BEAMS_FIRE && phase != null
-                && course.getRobots().stream().filter(CourseElement::isOnCourse).anyMatch(
-                r -> r.hasModule(EXCHANGE_BEAM) && r.getModule(EXCHANGE_BEAM).getActiveInPhase()[phase]))
-                || (step == Step.COURSE_MOUNTED_LASER_FIRE && courseProps.isLasers())
-                || (step == Step.COURSE_MOUNTED_PRESSURE_BEAMS_FIRE && courseProps.isPressureBeams())
-                || (step == Step.COURSE_MOUNTED_TRACTOR_BEAMS_FIRE && courseProps.isTractorBeams())
-                || (step == Step.CONVEYOR_BELTS_MOVE && courseProps.isConveyorBelts())
-                || (step == Step.EXPRESS_CONVEYOR_BELTS_MOVE && courseProps.isExpressConveyorBelts())
-                || (step == Step.GEARS_ROTATE && courseProps.isGears())
-                || (step == Step.PUSHERS_PUSH && courseProps.isPushers());
+        boolean                 wait        = drawAnimation(step, phase, stubList, courseProps);
         if (elementStubs == null || wait || step == Step.SETUP) {
             if (step == Step.SETUP || !wait) {
                 for (Registration reg : watchers) {
@@ -159,6 +131,39 @@ public class Game {
             course.getObjectsFallingIntoAbyss().clear();
         }
         elementStubs = CourseHandler.createCourseElementStubList(course);
+    }
+
+    private boolean drawAnimation(Step step, Integer phase, List<CourseElementStub> stubList, CourseProperties courseProps) {
+        return (elementStubs != null && !elementStubs.equals(stubList) && step != Step.SETUP)
+                || (step == Step.OPEN_TRAPDOORS && courseProps.isTrapdoor())
+                || (step == Step.ROBOT_MOUNTED_LASER_FIRE && phase != null
+                && course.getRobots().stream().filter(CourseElement::isOnCourse).anyMatch(
+                r -> (r.hasModule(MAIN_LASER) && r.getModule(MAIN_LASER).getActiveInPhase()[phase])
+                        || (r.hasModule(DOUBLE_BARREL_LASER) && r.getModule(DOUBLE_BARREL_LASER).getActiveInPhase()[phase])
+                        || (r.hasModule(HIGH_POWER_LASER) && r.getModule(HIGH_POWER_LASER).getActiveInPhase()[phase])
+                        || (r.hasModule(REAR_LASER) && r.getModule(REAR_LASER).getActiveInPhase()[phase])))
+                || (step == Step.ROBOT_MOUNTED_PRESSURE_BEAMS_FIRE && phase != null
+                && course.getRobots().stream().filter(CourseElement::isOnCourse).anyMatch(
+                r -> r.hasModule(PRESSURE_BEAM) && r.getModule(PRESSURE_BEAM).getActiveInPhase()[phase]))
+                || (step == Step.ROBOT_MOUNTED_TRACTOR_BEAMS_FIRE && phase != null
+                && course.getRobots().stream().filter(CourseElement::isOnCourse).anyMatch(
+                r -> r.hasModule(TRACTOR_BEAM) && r.getModule(TRACTOR_BEAM).getActiveInPhase()[phase]))
+                || (step == Step.ROBOT_MOUNTED_SPIN_LEFT_BEAMS_FIRE && phase != null
+                && course.getRobots().stream().filter(CourseElement::isOnCourse).anyMatch(
+                r -> r.hasModule(SPIN_LEFT_BEAM) && r.getModule(SPIN_LEFT_BEAM).getActiveInPhase()[phase]))
+                || (step == Step.ROBOT_MOUNTED_SPIN_RIGHT_BEAMS_FIRE && phase != null
+                && course.getRobots().stream().filter(CourseElement::isOnCourse).anyMatch(
+                r -> r.hasModule(SPIN_RIGHT_BEAM) && r.getModule(SPIN_RIGHT_BEAM).getActiveInPhase()[phase]))
+                || (step == Step.ROBOT_MOUNTED_EXCHANGE_BEAMS_FIRE && phase != null
+                && course.getRobots().stream().filter(CourseElement::isOnCourse).anyMatch(
+                r -> r.hasModule(EXCHANGE_BEAM) && r.getModule(EXCHANGE_BEAM).getActiveInPhase()[phase]))
+                || (step == Step.COURSE_MOUNTED_LASER_FIRE && courseProps.isLasers())
+                || (step == Step.COURSE_MOUNTED_PRESSURE_BEAMS_FIRE && courseProps.isPressureBeams())
+                || (step == Step.COURSE_MOUNTED_TRACTOR_BEAMS_FIRE && courseProps.isTractorBeams())
+                || (step == Step.CONVEYOR_BELTS_MOVE && courseProps.isConveyorBelts())
+                || (step == Step.EXPRESS_CONVEYOR_BELTS_MOVE && courseProps.isExpressConveyorBelts())
+                || (step == Step.GEARS_ROTATE && courseProps.isGears())
+                || (step == Step.PUSHERS_PUSH && courseProps.isPushers());
     }
 
     private void randomlySetFloorOrientationForDisplay() {
@@ -278,11 +283,24 @@ public class Game {
                     notifyCourseMayHaveChanged(Step.SETUP, null, "start of new turn", null);
 
                     deal();
+                    Map<UUID, Robot> robotCopies = new HashMap<>();
+                    for (Robot r : course.getRobots()) {
+                        if (r.isOnCourse()) {
+                            Robot copy = r.copyForSimulation();
+                            copy.getPotentialProgramme().addAll(r.getPotentialProgramme());
+                            robotCopies.put(r.getId(), copy);
+                        }
+                    }
                     letAllPlayersProgramTheRobots(players);
 
                     if (!gameAborted && log.isDebugEnabled()) {
-                        for (Robot r : course.getRobots()) {
-                            if (r.isOnCourse()) {
+                        for (Robot r : course.getRobots().stream().toList()) {
+                            String cheated = checkForCheating(r, robotCopies.get(r.getId()));
+                            if (StringUtils.hasText(cheated)) {
+                                r.setGiveUp(true);
+                                r.setOnCourse(false);
+                                showMessage(r.getName() + " was caught cheating:\n" + cheated);
+                            } else if (r.isOnCourse()) {
                                 Programme[] p = r.getProgram();
                                 log.debug("Received program for {}: {} - {} - {} - {} - {}", r.getName(), p[0].type().name(),
                                           p[1].type().name(), p[2].type().name(), p[3].type().name(), p[4].type().name());
@@ -302,6 +320,84 @@ public class Game {
             }
         }
 
+    }
+
+    private String checkForCheating(Robot robot, Robot initial) {
+        if (robot.isOnCourse() != initial.isOnCourse())  {
+            return "The robot tried to get on or off the course.";
+        }
+        List<Programme> programmes = new ArrayList<>();
+        boolean hasWeapon = false;
+        for (Module module : robot.getModules()) {
+            if (!initial.hasModule(module.getType())) {
+                return "The robot tried to get a new module (" + module.getType().getModuleName() + ").";
+            }
+            if (module.getType().isWeapon()) {
+                hasWeapon = true;
+            }
+            if (module.getAmmunition() != initial.getModule(module.getType()).getAmmunition()) {
+                return "The robot tried to manipulate the ammunition of module " + module.getType().getModuleName() + ".";
+            }
+        }
+        for (Module module : initial.getModules()) {
+            if (!robot.hasModule(module.getType())) {
+                return "The robot tried to get rid of a module (" + module.getType().getModuleName() + ").";
+            }
+        }
+        for (int phase=0; phase<5; phase++) {
+            Programme step = robot.getProgram()[phase];
+            if (step == null) {
+                return "All 5 phases must be programmed. Phase " + (phase + 1) + " wasn't.";
+            }
+            if (robot.getBlocked()[phase] != initial.getBlocked()[phase]) {
+                return "Difference in blocking of phase " + (phase + 1) + ".";
+            }
+            if (robot.getBlocked()[phase] && step != initial.getProgram()[phase]) {
+                return "The robot tried to reprogram the blocked phase " + (phase + 1) + ".";
+            }
+            if (!robot.getBlocked()[phase]) {
+                if (!initial.getPotentialProgramme().contains(step)) {
+                    return "The robot tried to program a step with a program it wasn't supposed to.";
+                }
+                if (programmes.contains(step)) {
+                    return "The robot tried to program a step with a program he already used in an earlier phase.";
+                }
+                programmes.add(step);
+            }
+            if (robot.getWeapon(phase) == null && hasWeapon) {
+                return "The robot use not a weapon in phase " + (phase + 1) + ", although he has one.";
+            }
+            for (Module module : robot.getModules()) {
+                if (module.getType().isWeapon() && module.getActiveInPhase()[phase] && module.getType() != robot.getWeapon(phase)) {
+                    return "The robot tried to use two weapons in " + (phase + 1) + ".";
+                }
+            }
+        }
+        if (!robot.getPosition().equals(initial.getPosition()) || !robot.getPrevPosition().equals(initial.getPrevPosition())) {
+            return "The robot tried to start from another position.";
+        }
+        if (robot.getLevel() != initial.getLevel()) {
+            return "The robot tried to start from another level.";
+        }
+        if (robot.isFlying()) {
+            return "The robot tried to start flying.";
+        }
+        if (robot.isMayChooseDirection() != initial.isMayChooseDirection()) {
+            return "The robot tried to manipulate to choose its direction.";
+        }
+        if (!robot.isMayChooseDirection() && robot.getDirection() != initial.getDirection()) {
+            return "The robot tried to start in another direction.";
+        }
+        if (robot.getDamage() != initial.getDamage()) {
+            return "The robot tried to manipulate its damage.";
+        }
+        if (!robot.getArchivePosition().equals(initial.getArchivePosition()) ||  robot.getArchiveLevel() != initial.getArchiveLevel()) {
+            return "The robot tried to manipulate its archive position or level.";
+        }
+        if (robot.getNextCheckpoint() != initial.getNextCheckpoint()) {
+            return "The robot tried to manipulate its next checkpoint.";
+        }
+        return "";
     }
 
     private String loopThroughPhases() {
