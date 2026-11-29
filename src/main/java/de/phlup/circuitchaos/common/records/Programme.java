@@ -4,14 +4,15 @@ import de.phlup.circuitchaos.common.enums.ProgramType;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import static de.phlup.circuitchaos.server.GlobalServerAttributes.RANDOM;
 
-public record Programme(int priority, ProgramType type) {
+public record Programme(UUID id, int priority, ProgramType type) {
 
     public static Programme create(boolean overdrive, boolean reverseDrive) {
         ProgramType type = getRandomType(overdrive, reverseDrive);
-        return new Programme(type.isMovement() ? RANDOM.nextInt(10000) : 0, type);
+        return new Programme(UUID.randomUUID(), type.isMovement() ? RANDOM.nextInt(10000) : 0, type);
     }
 
     private static ProgramType getRandomType(boolean overdrive, boolean reverseDrive) {
