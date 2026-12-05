@@ -278,7 +278,7 @@ Ein Pit Stop repariert maximal **einen Schadenspunkt** und teilt dem Roboter zus
 
 Module sind entweder von Beginn an vorhanden oder werden nach Erreichen eines Pit Stops am Ende der Runde (nach Phase 5) vergeben. Je nach Modul ist es direkt aktiv oder wird während der Programmierung berücksichtigt.
 
-Einige Module besitzen einen **Vorrat** (*stock*). Diese Module können mehrfach erworben werden; bei einem weiteren Erwerb erhöht sich der Vorrat jeweils um den Standardwert (*Standardwert*) des Modultyps. Die aktuellen Standardwerte im Code sind: Bridge Projector 3, Glue Dispenser 2, Mine Layer 2, Mobile Teleporter 1, Mobile Randomizer 1, Oil Dispenser 2, Proximity Mine Layer 3, Layered Armor 4 und Extra Program 1. Module ohne Vorrat sind entweder vorhanden oder nicht vorhanden. Ein solches Modul kann am Pit Stop nicht erneut vergeben werden.
+Einige Module besitzen einen **Vorrat** (*stock*). Diese Module können mehrfach erworben werden; bei einem weiteren Erwerb erhöht sich der Vorrat jeweils um den Standardwert des Modultyps. Die aktuellen Standardwerte im Code sind: Bridge Projector 3, Glue Dispenser 2, Mine Layer 2, Mobile Teleporter 1, Mobile Randomizer 1, Oil Dispenser 2, Proximity Mine Layer 3, Layered Armor 4 und Extra Program 1. Module ohne Vorrat sind entweder vorhanden oder nicht vorhanden. Ein solches Modul kann am Pit Stop nicht erneut vergeben werden.
 
 ### Schusswaffen
 
@@ -296,7 +296,7 @@ Die Schusswaffen werden im Rahmen der Programmierung ausgewählt. Es kann jeweil
 
 Der **High Power Laser** kann durch den zuerst getroffenen Roboter hindurchschießen und einen weiteren Roboter dahinter treffen.
 
-Sie benötigen keinen Vorrat.
+Schusswaffen besitzen keinen Vorrat.
 
 ### Bewegungswaffe: Ramming Armor
 
