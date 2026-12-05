@@ -19,6 +19,8 @@ import java.awt.Dimension;
 import java.awt.Image;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Properties;
@@ -145,8 +147,8 @@ public class MenuSupplier {
 
     private void loadLanguage(Resource resource) {
         Properties properties = new Properties();
-        try (InputStream input = resource.getInputStream()) {
-            properties.load(input);
+        try (InputStream input = resource.getInputStream(); InputStreamReader reader = new InputStreamReader(input, StandardCharsets.UTF_8)) {
+            properties.load(reader);
             String code = properties.getProperty("language.code");
             String name = properties.getProperty("language.name");
             if (code == null || name == null) {
