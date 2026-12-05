@@ -281,7 +281,7 @@ A Pit Stop repairs a maximum of **one damage point** and also gives the robot a 
 
 Modules are either available from the beginning or are awarded after reaching a Pit Stop at the end of the round (after Phase 5). Depending on the module, it is either active immediately or taken into account during programming.
 
-Some modules have a **stock**. These modules can be acquired multiple times; each additional acquisition increases the stock by the module type's standard value (*default stock*). The current standard values in the code are: Bridge Projector 3, Glue Dispenser 2, Mine Layer 2, Mobile Teleporter 1, Mobile Randomizer 1, Oil Dispenser 2, Proximity Mine Layer 3, Layered Armor 4, and Extra Program 1. Modules without stock are either present or absent. Such a module cannot be awarded again at a Pit Stop.
+Some modules have a **stock**. These modules can be acquired multiple times; each additional acquisition increases the stock by the module type's standard value (*default value*). The current standard values in the code are: Bridge Projector 3, Glue Dispenser 2, Mine Layer 2, Mobile Teleporter 1, Mobile Randomizer 1, Oil Dispenser 2, Proximity Mine Layer 3, Layered Armor 4, and Extra Program 1. Modules without stock are either present or absent. Such a module cannot be awarded again at a Pit Stop.
 
 ### Weapons
 
@@ -299,7 +299,7 @@ Weapons are selected during programming. Only one weapon can be active at a time
 
 The **High Power Laser** can shoot through the first robot it hits and hit another robot behind it.
 
-They don't have a stock.
+Weapons do not have a stock.
 
 ### Movement Weapon: Ramming Armor
 
@@ -319,11 +319,13 @@ The dispensers are:
 - **Mobile Teleporter**
 - **Mobile Randomizer**
 
+### Extra Program
+
+**Extra Program** increases the number of program steps allocated. It starts with a stock value of 1, which provides one additional program card to choose from. The stock is not consumed when the additional card is used; it increases by 1 each time the module is acquired again. See the Programming section for details.
+
 ### Movement-Modifying Modules
 
-- **Extra Program:** Increases the number of program steps allocated. It has a default stock of 1, which means it gives one more programming card to chosen from. It is not decreased if you use it, but may be increase if you gather this module again. See the Programming section for details.
-
-These modules do not have stock:
+The following modules do not have stock:
 
 - **Hovercraft:** Enables flying movement.
 - **Overdrive:** Allows the **Move 4** program card to be dealt.
