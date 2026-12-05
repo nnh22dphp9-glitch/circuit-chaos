@@ -120,7 +120,7 @@ public class CourseArranger implements GuiHelper {
         }
         Stream.of(ModuleType.values())
               .filter(mt -> isWeapon == mt.isWeapon())
-              .filter(mt -> isDispenser == (mt.getAmmunition() > 0 && mt != ModuleType.EXTRA_PROGRAM && mt != ModuleType.LAYERED_ARMOR))
+              .filter(mt -> isDispenser == (mt.getStock() > 0 && mt != ModuleType.EXTRA_PROGRAM && mt != ModuleType.LAYERED_ARMOR))
               .sorted(Comparator.comparing(ModuleType::getModuleName))
               .forEach(mt -> {
                   JCheckBox moduleCheckBox = new JCheckBox(mt.getModuleName(), clientSettings.getDefaultModules().contains(mt.name()));

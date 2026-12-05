@@ -28,7 +28,7 @@ Known cards:
 - **Rotate Left / Rotate Right:** Turn 90 degrees to the left or right.
 - **U-Turn:** Turn 180 degrees.
 
-The number of program steps allocated is generally **nine minus the damage taken**, plus the value of the **Extra Program** module, if the robot has it. The Extra Program module starts with an *amount* of 1. Each additional Extra Program module the robot randomly receives at a Pit Stop increases this value by 1.
+The number of program steps allocated is generally **nine minus the damage taken**, plus the value of the **Extra Program** module, if the robot has it. The Extra Program module starts with a *stock* of 1. Each additional Extra Program module the robot randomly receives at a Pit Stop increases this value by 1.
 
 Program steps that are not assigned to one of the five registers are lost at the end of the round. Only blocked program steps are reused in the next round.
 
@@ -281,11 +281,11 @@ A Pit Stop repairs a maximum of **one damage point** and also gives the robot a 
 
 Modules are either available from the beginning or are awarded after reaching a Pit Stop at the end of the round (after Phase 5). Depending on the module, it is either active immediately or taken into account during programming.
 
-Some modules have **Ammunition** (also called *amount*). These modules can be acquired multiple times; each additional acquisition increases the ammunition by the module type's standard value (*default amount*). The current standard values in the code are: Bridge Projector 3, Glue Dispenser 2, Mine Layer 2, Mobile Teleporter 1, Mobile Randomizer 1, Oil Dispenser 2, Proximity Mine Layer 3, Layered Armor 4, and Extra Program 1. Modules without ammunition are either present or absent. Such a module cannot be awarded again at a Pit Stop.
+Some modules have a **stock**. These modules can be acquired multiple times; each additional acquisition increases the stock by the module type's standard value (*default stock*). The current standard values in the code are: Bridge Projector 3, Glue Dispenser 2, Mine Layer 2, Mobile Teleporter 1, Mobile Randomizer 1, Oil Dispenser 2, Proximity Mine Layer 3, Layered Armor 4, and Extra Program 1. Modules without stock are either present or absent. Such a module cannot be awarded again at a Pit Stop.
 
 ### Weapons
 
-Weapons are selected during programming. Only one weapon can be active at a time. The following weapons do not have ammunition:
+Weapons are selected during programming. Only one weapon can be active at a time. The weapons are:
 
 - **Main Laser**
 - **Double Barrel Laser**
@@ -299,13 +299,15 @@ Weapons are selected during programming. Only one weapon can be active at a time
 
 The **High Power Laser** can shoot through the first robot it hits and hit another robot behind it.
 
+They don't have a stock.
+
 ### Movement Weapon: Ramming Armor
 
-**Ramming Armor** inflicts one damage point on the first robot its carrier collides with or rams during each phase. This also applies if the robot being hit cannot be moved because of a wall or another obstacle. Ramming Armor has no ammunition.
+**Ramming Armor** inflicts one damage point on the first robot its carrier collides with or rams during each phase. This also applies if the robot being hit cannot be moved because of a wall or another obstacle. Ramming Armor has no stock.
 
 ### Dispensers
 
-Dispensers leave a device or object on the space occupied by the robot. The **Bridge Projector** places its bridge on the space in front of the robot instead. Dispensers have ammunition, which can have a value between 1 and 3.
+Dispensers leave a device or object on the space occupied by the robot. The **Bridge Projector** places its bridge on the space in front of the robot instead. Dispensers have stock, which can have a value between 1 and 3.
 
 The dispensers are:
 
@@ -319,10 +321,11 @@ The dispensers are:
 
 ### Movement-Modifying Modules
 
-These modules do not have ammunition:
+- **Extra Program:** Increases the number of program steps allocated. It has a default stock of 1, which means it gives one more programming card to chosen from. It is not decreased if you use it, but may be increase if you gather this module again. See the Programming section for details.
+
+These modules do not have stock:
 
 - **Hovercraft:** Enables flying movement.
-- **Extra Program:** Increases the number of program steps allocated. See the Programming section for details.
 - **Overdrive:** Allows the **Move 4** program card to be dealt.
 - **Reverse Drive:** Allows the **Back-Up 2** program card to be dealt.
 - **Brakes:** Allows a program step to be shortened by one movement unit, potentially bringing it to a complete stop.
@@ -330,13 +333,13 @@ These modules do not have ammunition:
 
 ### Defensive Modules
 
-- **Layered Armor:** Has 4 ammunition by default and absorbs up to four direct damage events handled by the protection system (e.g. lasers). Other types of damage, such as mine explosions or fall damage, bypass this protection.
+- **Layered Armor:** Has a stock of 4 by default and absorbs up to four direct damage events handled by the protection system (e.g. lasers). Other types of damage, such as mine explosions or fall damage, bypass this protection.
 - **Shield:** Protects against a direct laser hit from the selected direction. A successful block prevents the hit and consumes the Shield for that phase.
 - **Power-Down Shield:** Is active during a Power-Down and blocks direct laser hits. Protection is consumed direction by direction: Four directional shield points are available in each phase, and a hit consumes the protection from the corresponding direction. It does not protect against push or fall damage.
 
 ### Other Modules
 
-- The **Mechanical Arm** allows a checkpoint to be reached from an adjacent space. It has no ammunition.
+- The **Mechanical Arm** allows a checkpoint to be reached from an adjacent space. It has no stock.
 - **Superior Archive Copy:** Reduces the damage taken when returning to the Archive Position to zero.
 
 ## 8. Checkpoints and Victory

@@ -13,7 +13,7 @@ public class Module {
 
     @NonNull
     private ModuleType  type;
-    private int         ammunition      = 0;
+    private int         stock      = 0;
     private boolean[]   activeInPhase   = new boolean[]{false, false, false, false, false};
     private Direction[] shieldDirection = new Direction[]{Direction.NORTH, Direction.NORTH, Direction.NORTH, Direction.NORTH, Direction.NORTH}; // in relation to robot!
     private boolean[][] powerDownShield = new boolean[][]{
@@ -25,7 +25,7 @@ public class Module {
 
     public Module(@NonNull ModuleType type) {
         this.type = type;
-        this.ammunition = type.getAmmunition();
+        this.stock = type.getStock();
         if (type == ModuleType.POWER_DOWN_SHIELD) {
             powerDownShield = new boolean[][]{
                     {true, true, true, true},
@@ -40,7 +40,7 @@ public class Module {
     public Module copyForSimulation() {
         Module module = new Module();
         module.setType(type);
-        module.setAmmunition(ammunition);
+        module.setStock(stock);
         System.arraycopy(activeInPhase, 0, module.getActiveInPhase(), 0, 5);
         System.arraycopy(shieldDirection, 0, module.getShieldDirection(), 0, 5);
         for (int i = 0; i < 5; i++) {

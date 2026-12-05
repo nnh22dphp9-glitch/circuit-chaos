@@ -787,52 +787,52 @@ public class GameLogic {
         Floor standingOn = CourseHandler.getFloor(course, robot.getPosition());
         if (robot.uses(MOBILE_TELEPORTER, phase) && standingOn.getFloortype() == OPEN_FLOOR) {
             Module module = robot.getModule(MOBILE_TELEPORTER);
-            if (module.getAmmunition() > 0) {
+            if (module.getStock() > 0) {
                 CourseHandler.createCircuitChaosObject(course, TELEPORTER, robot);
-                module.setAmmunition(module.getAmmunition() - 1);
+                module.setStock(module.getStock() - 1);
             }
         }
         if (robot.uses(MOBILE_RANDOMIZER, phase) && standingOn.getFloortype() == OPEN_FLOOR) {
             Module module = robot.getModule(MOBILE_RANDOMIZER);
-            if (module.getAmmunition() > 0) {
+            if (module.getStock() > 0) {
                 CourseHandler.createCircuitChaosObject(course, RANDOMIZER, robot);
-                module.setAmmunition(module.getAmmunition() - 1);
+                module.setStock(module.getStock() - 1);
             }
         }
         if (robot.uses(GLUE_DISPENSER, phase) && standingOn.getFloortype() == OPEN_FLOOR) {
             Module glueDispenser = robot.getModule(GLUE_DISPENSER);
-            if (glueDispenser.getAmmunition() > 0) {
+            if (glueDispenser.getStock() > 0) {
                 CourseHandler.createGlue(course, robot.getPosition());
-                glueDispenser.setAmmunition(glueDispenser.getAmmunition() - 1);
+                glueDispenser.setStock(glueDispenser.getStock() - 1);
             }
         }
         if (robot.uses(OIL_DISPENSER, phase) && standingOn.getFloortype() == OPEN_FLOOR) {
             Module oilDispenser = robot.getModule(OIL_DISPENSER);
-            if (oilDispenser.getAmmunition() > 0) {
+            if (oilDispenser.getStock() > 0) {
                 CourseHandler.createOil(course, robot.getPosition());
-                oilDispenser.setAmmunition(oilDispenser.getAmmunition() - 1);
+                oilDispenser.setStock(oilDispenser.getStock() - 1);
             }
         }
         if (robot.uses(MINE_LAYER, phase) && standingOn.getFloortype() == OPEN_FLOOR) {
             Module mineLayer = robot.getModule(MINE_LAYER);
-            if (mineLayer.getAmmunition() > 0) {
+            if (mineLayer.getStock() > 0) {
                 CourseHandler.createCircuitChaosObject(course, MINE, robot);
-                mineLayer.setAmmunition(mineLayer.getAmmunition() - 1);
+                mineLayer.setStock(mineLayer.getStock() - 1);
             }
         }
         if (robot.uses(PROXIMITY_MINE_LAYER, phase) && standingOn.getFloortype() == OPEN_FLOOR) {
             Module mineLayer = robot.getModule(PROXIMITY_MINE_LAYER);
-            if (mineLayer.getAmmunition() > 0) {
+            if (mineLayer.getStock() > 0) {
                 CourseHandler.createCircuitChaosObject(course, PROXIMITY_MINE, robot);
-                mineLayer.setAmmunition(mineLayer.getAmmunition() - 1);
+                mineLayer.setStock(mineLayer.getStock() - 1);
             }
         }
         if (robot.uses(BRIDGE_PROJECTOR, phase)) {
             Module bridgeProjector = robot.getModule(BRIDGE_PROJECTOR);
-            if (bridgeProjector.getAmmunition() > 0) {
+            if (bridgeProjector.getStock() > 0) {
                 Floor f2 = CourseHandler.getFloor(course, robot.getPosition().neighbour(robot.getDirection()));
                 if (f2.getFloortype() == ABYSS || f2.getFloortype() == TRAPDOOR) {
-                    bridgeProjector.setAmmunition(bridgeProjector.getAmmunition() - 1);
+                    bridgeProjector.setStock(bridgeProjector.getStock() - 1);
                     f2.setFloortype(OPEN_FLOOR);
                 }
             }

@@ -4,6 +4,7 @@ import de.phlup.circuitchaos.common.CourseHandler;
 import de.phlup.circuitchaos.common.enums.Direction;
 import de.phlup.circuitchaos.common.enums.Floortype;
 import de.phlup.circuitchaos.common.enums.ModuleType;
+import de.phlup.circuitchaos.common.enums.WallType;
 import de.phlup.circuitchaos.common.model.course.Course;
 import de.phlup.circuitchaos.common.model.course.CourseObject;
 import de.phlup.circuitchaos.common.model.course.Floor;
@@ -62,6 +63,9 @@ public class ToolTipTexts {
                 .append(floor.getActiveInPhase()[3] ? " 4 " : "")
                 .append(floor.getActiveInPhase()[4] ? " 5 " : "")
                 .append(NEW_LINE);
+        } else if (floor.isHasPusher() || floor.getWallNorth() == WallType.REPULSOR_FIELD || floor.getWallEast() == WallType.REPULSOR_FIELD
+                || floor.getWallSouth() == WallType.REPULSOR_FIELD || floor.getWallWest() == WallType.REPULSOR_FIELD || floor.getFloortype() == Floortype.TRAPDOOR) {
+            text.append("Active Phases: -").append(NEW_LINE);
         }
         for (CourseObject co : CourseHandler.getObjects(course, floor.getPosition())) {
             text.append(INCREMENT).append(NEW_LINE)
@@ -98,18 +102,17 @@ public class ToolTipTexts {
     private static String getToolTipText(Module module) {
         StringBuilder ttt = new StringBuilder()
                 .append(INCREMENT).append(INCREMENT).append("<strong>").append(module.getType().getModuleName()).append("</strong>");
-        if (module.getType().getAmmunition() > 0) {
-            ttt.append(", Ammunition: ").append(module.getAmmunition()).append(" / ").append(module.getType().getAmmunition());
+        if (module.getType().getStock() > 0) {
+            ttt.append(", Stock: ").append(module.getStock()).append(" / ").append(module.getType().getStock());
         }
-        if (!module.getActiveInPhase()[0] || !module.getActiveInPhase()[1] || !module.getActiveInPhase()[2] || !module.getActiveInPhase()[3] || !module.getActiveInPhase()[4]) {
-            if (module.getActiveInPhase()[0] || module.getActiveInPhase()[1] || module.getActiveInPhase()[2] || module.getActiveInPhase()[3] || module.getActiveInPhase()[4]) {
-                ttt.append(", Active Phases: ")
-                   .append(module.getActiveInPhase()[0] ? " 1 " : "")
-                   .append(module.getActiveInPhase()[1] ? " 2 " : "")
-                   .append(module.getActiveInPhase()[2] ? " 3 " : "")
-                   .append(module.getActiveInPhase()[3] ? " 4 " : "")
-                   .append(module.getActiveInPhase()[4] ? " 5 " : "");
-            }
+        if ((!module.getActiveInPhase()[0] || !module.getActiveInPhase()[1] || !module.getActiveInPhase()[2] || !module.getActiveInPhase()[3] || !module.getActiveInPhase()[4])
+                && (module.getActiveInPhase()[0] || module.getActiveInPhase()[1] || module.getActiveInPhase()[2] || module.getActiveInPhase()[3] || module.getActiveInPhase()[4])) {
+            ttt.append(", Active Phases: ")
+               .append(module.getActiveInPhase()[0] ? " 1 " : "")
+               .append(module.getActiveInPhase()[1] ? " 2 " : "")
+               .append(module.getActiveInPhase()[2] ? " 3 " : "")
+               .append(module.getActiveInPhase()[3] ? " 4 " : "")
+               .append(module.getActiveInPhase()[4] ? " 5 " : "");
         }
         if (module.getType() == ModuleType.SHIELD) {
             ttt.append(", Direction: ").append(getDirectionAccordingToRobot(module.getShieldDirection()[0]))
