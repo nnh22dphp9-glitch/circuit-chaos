@@ -96,7 +96,6 @@ public class MenuSupplier {
         JMenu courseElements = new JMenu(text("menu.course_elements"));
         JMenu walls = new JMenu(text("menu.walls"));
         walls.add(createEntry("wall.solid", PictureConstants.GFX_WALL_TYPE.get(WallType.SOLID)));
-        walls.add(createEntry("wall.repulsor", PictureConstants.GFX_WALL_TYPE.get(WallType.REPULSOR_FIELD)));
         courseElements.add(walls);
         helpMenu.add(courseElements);
     }
