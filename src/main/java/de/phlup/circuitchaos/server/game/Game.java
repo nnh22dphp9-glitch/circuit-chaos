@@ -335,8 +335,8 @@ public class Game {
             if (module.getType().isWeapon()) {
                 hasWeapon = true;
             }
-            if (module.getAmmunition() != initial.getModule(module.getType()).getAmmunition()) {
-                return "The robot tried to manipulate the ammunition of module " + module.getType().getModuleName() + ".";
+            if (module.getStock() != initial.getModule(module.getType()).getStock()) {
+                return "The robot tried to manipulate the stock of module " + module.getType().getModuleName() + ".";
             }
         }
         for (Module module : initial.getModules()) {
@@ -635,7 +635,7 @@ public class Game {
                     r.getPotentialProgramme().add(Programme.create(r.hasModule(ModuleType.OVERDRIVE), r.hasModule(ModuleType.REVERSE_DRIVE)));
                 }
                 if (r.hasModule(ModuleType.EXTRA_PROGRAM)) {
-                    int amount = r.getModule(ModuleType.EXTRA_PROGRAM).getAmmunition();
+                    int amount = r.getModule(ModuleType.EXTRA_PROGRAM).getStock();
                     for (int i = 0; i < amount; i++) {
                         r.getPotentialProgramme().add(Programme.create(r.hasModule(ModuleType.OVERDRIVE), r.hasModule(ModuleType.REVERSE_DRIVE)));
                     }
@@ -667,7 +667,7 @@ public class Game {
         boolean retry = true;
         while (retry) {
             ModuleType mt = ModuleType.values()[RANDOM.nextInt(ModuleType.values().length)];
-            if (mt.getAmmunition() == 0) {
+            if (mt.getStock() == 0) {
                 if (!robot.hasModule(mt)) {
                     retry = false;
                     robot.getModules().add(new Module(mt));
@@ -676,7 +676,7 @@ public class Game {
                 retry = false;
                 if (robot.hasModule(mt)) {
                     Module module = robot.getModule(mt);
-                    module.setAmmunition(module.getAmmunition() + mt.getAmmunition());
+                    module.setStock(module.getStock() + mt.getStock());
                 } else {
                     robot.getModules().add(new Module(mt));
                 }

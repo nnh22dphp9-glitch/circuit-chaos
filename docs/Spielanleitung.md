@@ -278,11 +278,11 @@ Ein Pit Stop repariert maximal **einen Schadenspunkt** und teilt dem Roboter zus
 
 Module sind entweder von Beginn an vorhanden oder werden nach Erreichen eines Pit Stops am Ende der Runde (nach Phase 5) vergeben. Je nach Modul ist es direkt aktiv oder wird während der Programmierung berücksichtigt.
 
-Einige Module besitzen **Ammunition** (auch *amount* genannt). Diese Module können mehrfach erworben werden; bei einem weiteren Erwerb erhöht sich die Ammunition jeweils um den Standardwert (*default amount*) des Modultyps. Die aktuellen Standardwerte im Code sind: Bridge Projector 3, Glue Dispenser 2, Mine Layer 2, Mobile Teleporter 1, Mobile Randomizer 1, Oil Dispenser 2, Proximity Mine Layer 3, Layered Armor 4 und Extra Program 1. Module ohne Ammunition sind entweder vorhanden oder nicht vorhanden. Ein solches Modul kann am Pit Stop nicht erneut vergeben werden.
+Einige Module besitzen einen **Vorrat** (*stock*). Diese Module können mehrfach erworben werden; bei einem weiteren Erwerb erhöht sich der Vorrat jeweils um den Standardwert des Modultyps. Die aktuellen Standardwerte im Code sind: Bridge Projector 3, Glue Dispenser 2, Mine Layer 2, Mobile Teleporter 1, Mobile Randomizer 1, Oil Dispenser 2, Proximity Mine Layer 3, Layered Armor 4 und Extra Program 1. Module ohne Vorrat sind entweder vorhanden oder nicht vorhanden. Ein solches Modul kann am Pit Stop nicht erneut vergeben werden.
 
 ### Schusswaffen
 
-Die Schusswaffen werden im Rahmen der Programmierung ausgewählt. Es kann jeweils nur eine Waffe gleichzeitig aktiv sein. Die folgenden Waffen haben keine Ammunition:
+Die Schusswaffen werden im Rahmen der Programmierung ausgewählt. Es kann jeweils nur eine Waffe gleichzeitig aktiv sein. Die Waffen sind:
 
 - **Main Laser**
 - **Double Barrel Laser**
@@ -296,13 +296,15 @@ Die Schusswaffen werden im Rahmen der Programmierung ausgewählt. Es kann jeweil
 
 Der **High Power Laser** kann durch den zuerst getroffenen Roboter hindurchschießen und einen weiteren Roboter dahinter treffen.
 
+Schusswaffen besitzen keinen Vorrat.
+
 ### Bewegungswaffe: Ramming Armor
 
-Die **Ramming Armor** fügt in jeder Phase dem ersten Roboter, mit dem ihr Träger kollidiert beziehungsweise den er anfährt, einen Schadenspunkt zu. Das gilt auch dann, wenn der angefahrene Roboter wegen einer Wand oder eines anderen Hindernisses nicht verschoben werden kann. Die Ramming Armor besitzt keine Ammunition.
+Die **Ramming Armor** fügt in jeder Phase dem ersten Roboter, mit dem ihr Träger kollidiert bzw. den er anfährt, einen Schadenspunkt zu. Das gilt auch dann, wenn der angefahrene Roboter wegen einer Wand oder eines anderen Hindernisses nicht verschoben werden kann. Die Ramming Armor besitzt keinen Vorrat.
 
 ### Dispenser
 
-Dispenser hinterlassen auf dem Feld, auf dem der Roboter steht, ein Device beziehungsweise Objekt. Der **Bridge Projector** platziert seine Brücke stattdessen auf dem Feld vor dem Roboter. Dispenser besitzen Ammunition, deren Wert zwischen 1 und 3 liegen kann.
+Dispenser hinterlassen auf dem Feld, auf dem der Roboter steht, ein Device bzw. Objekt. Der **Bridge Projector** platziert seine Brücke stattdessen auf dem Feld vor dem Roboter. Dispenser besitzen einen Vorrat, dessen Wert zwischen 1 und 3 liegen kann.
 
 Zu den Dispensern gehören:
 
@@ -314,12 +316,15 @@ Zu den Dispensern gehören:
 - **Mobile Teleporter**
 - **Mobile Randomizer**
 
+### Extra Program
+
+**Extra Program** erhöht die Anzahl der zugeteilten Programmschritte. Das Modul startet mit einem Vorrat von 1 und stellt damit eine zusätzliche Programmkarte zur Auswahl bereit. Der Vorrat wird beim Einsatz der zusätzlichen Karte nicht verbraucht, erhöht sich aber bei jedem erneuten Erwerb des Moduls um 1. Details stehen im Abschnitt zur Programmierung.
+
 ### Bewegungsverändernde Module
 
-Diese Module besitzen keine Ammunition:
+Die folgenden Module besitzen keinen Vorrat:
 
 - **Hovercraft:** ermöglicht Flugbewegungen.
-- **Extra Program:** erhöht die Anzahl der zugeteilten Programmschritte. Details stehen im Abschnitt zur Programmierung.
 - **Overdrive:** ermöglicht, dass die Programmkarte **Move 4** ausgeteilt wird.
 - **Reverse Drive:** ermöglicht, dass die Programmkarte **Back-Up 2** ausgeteilt wird.
 - **Brakes:** erlaubt, einen Programmschritt um eine Bewegungseinheit zu verkürzen, bis hin zum vollständigen Anhalten.
@@ -327,13 +332,13 @@ Diese Module besitzen keine Ammunition:
 
 ### Schutzmodule
 
-- **Layered Armor:** besitzt standardmäßig 4 Ammunition und absorbiert damit bis zu vier direkte Schadensereignisse, die durch das Schutzsystem laufen (z. B. Laser). Andere Schadensarten wie Minenexplosionen oder Fallschaden umgehen diesen Schutz.
+- **Layered Armor:** besitzt standardmäßig einen Vorrat von 4 und absorbiert damit bis zu vier direkte Schadensereignisse, die durch das Schutzsystem laufen (z. B. Laser). Andere Schadensarten wie Minenexplosionen oder Fallschaden umgehen diesen Schutz.
 - **Shield:** schützt vor einem direkten Lasertreffer aus der eingestellten Richtung. Ein erfolgreicher Schutz blockiert den Treffer und verbraucht den Shield für diese Phase.
 - **Power-Down Shield:** ist während eines Power-Downs aktiv und blockiert direkte Lasertreffer. Der Schutz wird richtungsweise verbraucht: In jeder Phase stehen vier Richtungs-Schutzpunkte zur Verfügung, und ein Treffer verbraucht den Schutz aus der entsprechenden Richtung. Er schützt nicht vor Schub- oder Fallschaden.
 
 ### Weitere Module
 
-- Der **Mechanical Arm** ermöglicht es, einen Checkpoint auch von einem benachbarten Feld aus zu erreichen. Er besitzt keine Ammunition.
+- Der **Mechanical Arm** ermöglicht es, einen Checkpoint auch von einem benachbarten Feld aus zu erreichen. Er besitzt keinen Vorrat.
 - **Superior Archive Copy:** reduziert den Schaden bei der Rückkehr an die Archivposition auf null.
 
 ## 8. Kontrollpunkte und Sieg

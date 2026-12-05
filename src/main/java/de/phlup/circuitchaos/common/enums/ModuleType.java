@@ -46,6 +46,6 @@ public enum ModuleType {
     private final String  picture;
     private final boolean defaultActiveInPhase;
     private final boolean weapon;
-    private       int     ammunition;
+    private       int     stock;
 
 }

@@ -125,7 +125,7 @@ final class WeaponEvaluator {
         Direction shieldDirection = shield == null ? null : shield.getShieldDirection()[phase];
 
         Module layeredArmor           = target.getModule(ModuleType.LAYERED_ARMOR);
-        int    layeredArmorAmmunition = layeredArmor == null ? 0 : layeredArmor.getAmmunition();
+        int    layeredArmorStock = layeredArmor == null ? 0 : layeredArmor.getStock();
 
         Direction incomingDirection = shooterDirection.reverse();
         int       damage            = 0;
@@ -145,8 +145,8 @@ final class WeaponEvaluator {
                 takesDamage = false;
             }
 
-            if (layeredArmorAmmunition > 0) {
-                layeredArmorAmmunition--;
+            if (layeredArmorStock > 0) {
+                layeredArmorStock--;
                 takesDamage = false;
             }
 

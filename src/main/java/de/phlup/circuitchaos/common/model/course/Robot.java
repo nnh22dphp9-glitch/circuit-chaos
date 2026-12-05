@@ -142,8 +142,8 @@ public class Robot extends CourseElement {
                     }
                 }
                 Module module = getModule(LAYERED_ARMOR);
-                if (module != null && module.getAmmunition() > 0) {
-                    module.setAmmunition(module.getAmmunition() - 1);
+                if (module != null && module.getStock() > 0) {
+                    module.setStock(module.getStock() - 1);
                     takesDamage = false;
                 }
             }
