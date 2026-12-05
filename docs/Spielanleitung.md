@@ -278,7 +278,7 @@ Ein Pit Stop repariert maximal **einen Schadenspunkt** und teilt dem Roboter zus
 
 Module sind entweder von Beginn an vorhanden oder werden nach Erreichen eines Pit Stops am Ende der Runde (nach Phase 5) vergeben. Je nach Modul ist es direkt aktiv oder wird während der Programmierung berücksichtigt.
 
-Einige Module besitzen einen **Vorrat** (*stock*). Diese Module können mehrfach erworben werden; bei einem weiteren Erwerb erhöht sich der Vorrat jeweils um den Standardwert (*default stock*) des Modultyps. Die aktuellen Standardwerte im Code sind: Bridge Projector 3, Glue Dispenser 2, Mine Layer 2, Mobile Teleporter 1, Mobile Randomizer 1, Oil Dispenser 2, Proximity Mine Layer 3, Layered Armor 4 und Extra Program 1. Module ohne Vorrat sind entweder vorhanden oder nicht vorhanden. Ein solches Modul kann am Pit Stop nicht erneut vergeben werden.
+Einige Module besitzen einen **Vorrat** (*stock*). Diese Module können mehrfach erworben werden; bei einem weiteren Erwerb erhöht sich der Vorrat jeweils um den Standardwert (*Standardwert*) des Modultyps. Die aktuellen Standardwerte im Code sind: Bridge Projector 3, Glue Dispenser 2, Mine Layer 2, Mobile Teleporter 1, Mobile Randomizer 1, Oil Dispenser 2, Proximity Mine Layer 3, Layered Armor 4 und Extra Program 1. Module ohne Vorrat sind entweder vorhanden oder nicht vorhanden. Ein solches Modul kann am Pit Stop nicht erneut vergeben werden.
 
 ### Schusswaffen
 
@@ -304,7 +304,7 @@ Die **Ramming Armor** fügt in jeder Phase dem ersten Roboter, mit dem ihr Träg
 
 ### Dispenser
 
-Dispenser hinterlassen auf dem Feld, auf dem der Roboter steht, ein Device bzw. Objekt. Der **Bridge Projector** platziert seine Brücke stattdessen auf dem Feld vor dem Roboter. Dispenser besitzen Stock, deren Wert zwischen 1 und 3 liegen kann.
+Dispenser hinterlassen auf dem Feld, auf dem der Roboter steht, ein Device bzw. Objekt. Der **Bridge Projector** platziert seine Brücke stattdessen auf dem Feld vor dem Roboter. Dispenser besitzen einen Vorrat, dessen Wert zwischen 1 und 3 liegen kann.
 
 Zu den Dispensern gehören:
 
@@ -316,11 +316,13 @@ Zu den Dispensern gehören:
 - **Mobile Teleporter**
 - **Mobile Randomizer**
 
+### Extra Program
+
+**Extra Program** erhöht die Anzahl der zugeteilten Programmschritte. Das Modul startet mit einem Vorrat von 1 und stellt damit eine zusätzliche Programmkarte zur Auswahl bereit. Der Vorrat wird beim Einsatz der zusätzlichen Karte nicht verbraucht, erhöht sich aber bei jedem erneuten Erwerb des Moduls um 1. Details stehen im Abschnitt zur Programmierung.
+
 ### Bewegungsverändernde Module
 
-- **Extra Program:** erhöht die Anzahl der zugeteilten Programmschritte. Das Modul hat einen *default stock* von 1, der sich nicht reduziert, aber weiter erhöht wird, wenn das Modul erneut erworben wird.  Details stehen im Abschnitt zur Programmierung.
-
-- Diese Module besitzen keinen Vorrat:
+Die folgenden Module besitzen keinen Vorrat:
 
 - **Hovercraft:** ermöglicht Flugbewegungen.
 - **Overdrive:** ermöglicht, dass die Programmkarte **Move 4** ausgeteilt wird.
