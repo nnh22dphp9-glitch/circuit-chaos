@@ -97,6 +97,8 @@ public class GameGui extends BaseGui implements GuiHelper {
         JMenu    gameMenu = new JMenu("Game");
         menuBar.add(gameMenu);
         createGameMenu(gameMenu, sound);
+        menuBar.add(textAndMenuSupplier.createLanguageSelectorMenu());
+        menuBar.add(textAndMenuSupplier.createHelpMenu());
         frame.setJMenuBar(menuBar);
     }
 

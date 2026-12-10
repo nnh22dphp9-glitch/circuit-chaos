@@ -41,6 +41,7 @@ public abstract class BaseGui {
     protected final ResourceLoader          resourceLoader;
     protected final ResourcePatternResolver resourcePatternResolver;
     protected final ClientSettings          clientSettings;
+    protected final TextAndMenuSupplier     textAndMenuSupplier;
     protected final AudioSupplier           audioSupplier;
     protected final ImageSupplier           imageSupplier;
 
@@ -67,6 +68,7 @@ public abstract class BaseGui {
             this.audioSupplier.setThemePath(theme.getPath());
         }
         this.imageSupplier = new ImageSupplier(theme, resourceLoader, resourcePatternResolver);
+        this.textAndMenuSupplier = new TextAndMenuSupplier(imageSupplier, resourcePatternResolver, clientSettings);
         courseJPanel = new CourseJPanel(imageSupplier);
         this.zoomFactor = clientSettings.getDefaultZoom();
     }

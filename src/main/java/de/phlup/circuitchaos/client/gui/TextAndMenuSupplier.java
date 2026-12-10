@@ -1,8 +1,7 @@
 package de.phlup.circuitchaos.client.gui;
 
 import de.phlup.circuitchaos.client.service.ImageSupplier;
-import de.phlup.circuitchaos.common.enums.ModuleType;
-import de.phlup.circuitchaos.common.enums.WallType;
+import de.phlup.circuitchaos.common.settings.ClientSettings;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.ResourcePatternResolver;
 
@@ -26,45 +25,42 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.TreeMap;
 
-/**
- * Supplies the language selector and the in-game help menu.
- *
- * <p>Additional languages are discovered from {@code help/messages_*.properties}.
- * A new language can therefore be added by supplying another properties file.</p>
- */
-public class MenuSupplier {
+import static de.phlup.circuitchaos.client.gui.PictureConstants.*;
+import static de.phlup.circuitchaos.common.enums.ModuleType.*;
+
+public class TextAndMenuSupplier {
 
     private static final String LANGUAGE_RESOURCE_PATTERN = "classpath*:help/messages_*.properties";
-    private static final String DEFAULT_LANGUAGE = "en";
+    private static final String DEFAULT_LANGUAGE          = "en";
 
-    private final ImageSupplier imageSupplier;
+    private final ImageSupplier           imageSupplier;
     private final ResourcePatternResolver resourcePatternResolver;
-    private final Map<String, Language> languages = new TreeMap<>();
+    private final Map<String, Language>   languages = new TreeMap<>();
 
-    private String selectedLanguage = DEFAULT_LANGUAGE;
+    private final ClientSettings clientSettings;
+
     private JMenu helpMenu;
 
-    public MenuSupplier(ImageSupplier imageSupplier, ResourcePatternResolver resourcePatternResolver) {
+    public TextAndMenuSupplier(ImageSupplier imageSupplier, ResourcePatternResolver resourcePatternResolver, ClientSettings clientSettings) {
         this.imageSupplier = imageSupplier;
         this.resourcePatternResolver = resourcePatternResolver;
+        this.clientSettings = clientSettings;
         loadLanguages();
-        if (!languages.containsKey(selectedLanguage)) {
-            selectedLanguage = languages.containsKey(DEFAULT_LANGUAGE) ? DEFAULT_LANGUAGE : languages.keySet().stream().findFirst().orElse(DEFAULT_LANGUAGE);
+        if (!languages.containsKey(clientSettings.getLanguage())) {
+            clientSettings.setLanguage(languages.containsKey(DEFAULT_LANGUAGE) ? DEFAULT_LANGUAGE : languages.keySet().stream().findFirst().orElse(DEFAULT_LANGUAGE));
         }
     }
 
     public JMenu createLanguageSelectorMenu() {
-        JMenu menu = new JMenu(text("menu.language"));
+        JMenu       menu          = new JMenu(text("menu.language"));
         ButtonGroup languageGroup = new ButtonGroup();
 
         languages.values().forEach(language -> {
             JRadioButtonMenuItem item = new JRadioButtonMenuItem(language.displayName());
-            item.setSelected(language.code().equals(selectedLanguage));
+            item.setSelected(language.code().equals(clientSettings.getLanguage()));
             item.addActionListener(event -> {
-                selectedLanguage = language.code();
-                if (helpMenu != null) {
-                    rebuildHelpMenu();
-                }
+                clientSettings.setLanguage(language.code());
+                rebuildHelpMenu();
             });
             languageGroup.add(item);
             menu.add(item);
@@ -80,34 +76,45 @@ public class MenuSupplier {
     }
 
     private void rebuildHelpMenu() {
-        helpMenu.removeAll();
+        if (helpMenu != null) {
+            helpMenu.removeAll();
 
-        JMenu modules = new JMenu(text("menu.modules"));
-        JMenu weapons = new JMenu(text("menu.weapons"));
-        weapons.add(createEntry("module.main_laser", PictureConstants.getGfxOfModuleType(ModuleType.MAIN_LASER)));
-        weapons.add(createEntry("module.high_power_laser", PictureConstants.getGfxOfModuleType(ModuleType.HIGH_POWER_LASER)));
-        modules.add(weapons);
+            JMenu modules = new JMenu(text("menu.modules"));
+            JMenu weapons = new JMenu(text("menu.weapons"));
+            weapons.add(createEntry("module.main_laser", getGfxOfModuleType(MAIN_LASER)));
+            weapons.add(createEntry("module.high_power_laser", getGfxOfModuleType(HIGH_POWER_LASER)));
+            modules.add(weapons);
 
-        JMenu dispensers = new JMenu(text("menu.dispensers"));
-        dispensers.add(createEntry("module.mine_layer", PictureConstants.getGfxOfModuleType(ModuleType.MINE_LAYER)));
-        modules.add(dispensers);
-        helpMenu.add(modules);
+            JMenu dispensers = new JMenu(text("menu.dispensers"));
+            dispensers.add(createEntry("module.mine_layer", getGfxOfModuleType(MINE_LAYER)));
+            modules.add(dispensers);
+            helpMenu.add(modules);
 
-        JMenu courseElements = new JMenu(text("menu.course_elements"));
-        JMenu walls = new JMenu(text("menu.walls"));
-        walls.add(createEntry("wall.solid", PictureConstants.GFX_WALL_TYPE.get(WallType.SOLID)));
-        courseElements.add(walls);
-        helpMenu.add(courseElements);
+            JMenu courseElements = new JMenu(text("menu.course_elements"));
+            JMenu walls          = new JMenu(text("menu.walls"));
+            walls.add(createEntry("wall.solid", ICON_WALL_SOLID));
+            walls.add(createEntry("wall.repulsor", ICON_WALL_REPULSOR));
+            walls.add(createEntry("wall.one-way", ICON_WALL_ONE_WAY));
+            walls.add(createEntry("wall.ledge", ICON_WALL_LEDGE));
+            walls.add(createEntry("wall.ramp", ICON_WALL_RAMP));
+            courseElements.add(walls);
+            helpMenu.add(courseElements);
+        }
     }
 
     private JMenu createEntry(String key, String imagePath) {
-        JMenu entry = new JMenu(text(key + ".name"));
-        ImageIcon image = imageSupplier.getImageIconPlain(imagePath);
-        entry.setIcon(scale(image, 32, 32));
+        JMenu     entry = new JMenu(text(key + ".name"));
+        ImageIcon image = null;
+        if (imagePath != null) {
+            image = imageSupplier.getImageIconPlain(imagePath);
+            entry.setIcon(scale(image, 32, 32));
+        }
 
         JPanel content = new JPanel(new BorderLayout(12, 0));
         content.setBorder(new EmptyBorder(8, 8, 8, 8));
-        content.add(new JLabel(scale(image, 96, 96)), BorderLayout.WEST);
+        if (image != null) {
+            content.add(new JLabel(scale(image, 96, 96)), BorderLayout.WEST);
+        }
 
         JTextArea description = new JTextArea(text(key + ".description"));
         description.setEditable(false);
@@ -120,15 +127,22 @@ public class MenuSupplier {
         return entry;
     }
 
-    private ImageIcon scale(ImageIcon icon, int width, int height) {
-        Image scaled = icon.getImage().getScaledInstance(width, height, Image.SCALE_SMOOTH);
-        return new ImageIcon(scaled);
+    private ImageIcon scale(ImageIcon icon, int maxWidth, int maxHeight) {
+        Image image          = icon.getImage();
+        int   originalWidth  = icon.getIconWidth();
+        int   originalHeight = icon.getIconHeight();
+
+        double scale  = Math.min((double) maxWidth / originalWidth, (double) maxHeight / originalHeight);
+        int    width  = (int) Math.round(originalWidth * scale);
+        int    height = (int) Math.round(originalHeight * scale);
+
+        return new ImageIcon(image.getScaledInstance(width, height, Image.SCALE_SMOOTH));
     }
 
-    private String text(String key) {
-        Language language = languages.get(selectedLanguage);
-        String value = language == null ? null : language.messages().getProperty(key);
-        if (value == null && !DEFAULT_LANGUAGE.equals(selectedLanguage)) {
+    public String text(String key) {
+        Language language = languages.get(clientSettings.getLanguage());
+        String   value    = language == null ? null : language.messages().getProperty(key);
+        if (value == null && !DEFAULT_LANGUAGE.equals(clientSettings.getLanguage())) {
             Language fallback = languages.get(DEFAULT_LANGUAGE);
             value = fallback == null ? null : fallback.messages().getProperty(key);
         }

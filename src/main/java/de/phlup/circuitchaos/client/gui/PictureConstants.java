@@ -25,6 +25,13 @@ public interface PictureConstants {
     String FOLDER_FLOOR_CONVEYOR_BELTS = FOLDER_FLOOR + "conveyor-belts/";
     String FOLDER_FLOOR_ABYSS          = FOLDER_FLOOR + "abyss/";
     String FOLDER_FLOOR_WALLS          = FOLDER_FLOOR + "walls/";
+    String FOLDER_FLOOR_WALLS_ICONS    = FOLDER_FLOOR_WALLS + "icons/";
+
+    String ICON_WALL_SOLID    = FOLDER_FLOOR_WALLS_ICONS + "wall";
+    String ICON_WALL_ONE_WAY  = FOLDER_FLOOR_WALLS_ICONS + "oneway";
+    String ICON_WALL_REPULSOR = FOLDER_FLOOR_WALLS_ICONS + "repulsor";
+    String ICON_WALL_LEDGE    = FOLDER_FLOOR_WALLS_ICONS + "ledge";
+    String ICON_WALL_RAMP     = FOLDER_FLOOR_WALLS_ICONS + "ramp";
 
     String GFX_START      = PREFIX + "start";
     String GFX_CHECKPOINT = PREFIX + "checkpoint";

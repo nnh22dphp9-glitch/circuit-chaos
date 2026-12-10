@@ -108,11 +108,11 @@ public class EditorGui extends BaseGui implements GuiHelper {
     @Getter
     private final JCheckBox            copyCheckbox       = new JCheckBox();
 
-    private boolean updatingFields = true;
+    private boolean   updatingFields        = true;
     @NotNull
     private Direction conveyorBeltDirection = NORTH;
     @Nullable
-    private Direction pusherDirection = null;
+    private Direction pusherDirection       = null;
 
     @Getter
     @Setter
@@ -443,6 +443,8 @@ public class EditorGui extends BaseGui implements GuiHelper {
         editorMenu.add(saveMenuItem);
         editorMenu.addSeparator();
         editorMenu.add(createZoomMenu());
+        menuBar.add(textAndMenuSupplier.createLanguageSelectorMenu());
+        menuBar.add(textAndMenuSupplier.createHelpMenu());
         frame.setJMenuBar(menuBar);
     }
 

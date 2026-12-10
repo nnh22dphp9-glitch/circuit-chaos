@@ -19,6 +19,7 @@ public class ClientSettings {
     private boolean sound;
     private String  sslBundle;
 
+    private String Language;
     private int    defaultCourseSizeX;
     private int    defaultCourseSizeY;
     private String defaultTheme;
