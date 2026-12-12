@@ -60,7 +60,10 @@ public class GameGui extends BaseGui implements GuiHelper {
 
     private       JFrame            lastRevealFrame = null;
     private final JPanel            revealPanel     = new JPanel(new FlowLayout());
-    private final JCheckBoxMenuItem soundMenuItem   = new JCheckBoxMenuItem("Sound", true);
+    private final JCheckBoxMenuItem soundMenuItem   = new JCheckBoxMenuItem();
+
+    private JMenu     gameMenu;
+    private JMenuItem giveUpAndCloseMenuItem;
 
     @Setter
     private CourseArranger courseArranger = null;
@@ -92,17 +95,26 @@ public class GameGui extends BaseGui implements GuiHelper {
         state = CourseState.GAME_INIT;
     }
 
+    @Override
+    protected void refreshLanguage() {
+        super.refreshLanguage();
+        gameMenu.setText(textSupplier.get("menu.game"));
+        soundMenuItem.setText(textSupplier.get("menu.game.sound"));
+        giveUpAndCloseMenuItem.setText(textSupplier.get("menu.game.give_up_and_close"));
+    }
+
     private void addMenuBar(JFrame frame, boolean sound) {
-        JMenuBar menuBar  = new JMenuBar();
-        JMenu    gameMenu = new JMenu("Game");
+        JMenuBar menuBar = new JMenuBar();
+        gameMenu = new JMenu(textSupplier.get("menu.game"));
         menuBar.add(gameMenu);
         createGameMenu(gameMenu, sound);
-        menuBar.add(textAndMenuSupplier.createLanguageSelectorMenu());
-        menuBar.add(textAndMenuSupplier.createHelpMenu());
+        menuBar.add(createLanguageSelectorMenu());
+        menuBar.add(helpMenuSupplier.createHelpMenu());
         frame.setJMenuBar(menuBar);
     }
 
     private void createGameMenu(JMenu gameMenu, boolean sound) {
+        soundMenuItem.setText(textSupplier.get("menu.game.sound"));
         soundMenuItem.setSelected(sound);
         soundMenuItem.addActionListener(e -> {
             if (!soundMenuItem.isSelected()) {
@@ -113,7 +125,7 @@ public class GameGui extends BaseGui implements GuiHelper {
         gameMenu.addSeparator();
         gameMenu.add(createZoomMenu());
         gameMenu.addSeparator();
-        JMenuItem giveUpAndCloseMenuItem = new JMenuItem("Give up and Close");
+        giveUpAndCloseMenuItem = new JMenuItem(textSupplier.get("menu.game.give_up_and_close"));
         giveUpAndCloseMenuItem.addActionListener(e -> end());
         gameMenu.add(giveUpAndCloseMenuItem);
     }

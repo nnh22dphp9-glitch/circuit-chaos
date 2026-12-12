@@ -13,7 +13,7 @@ public class Module {
 
     @NonNull
     private ModuleType  type;
-    private int         stock      = 0;
+    private int         stock           = 0;
     private boolean[]   activeInPhase   = new boolean[]{false, false, false, false, false};
     private Direction[] shieldDirection = new Direction[]{Direction.NORTH, Direction.NORTH, Direction.NORTH, Direction.NORTH, Direction.NORTH}; // in relation to robot!
     private boolean[][] powerDownShield = new boolean[][]{

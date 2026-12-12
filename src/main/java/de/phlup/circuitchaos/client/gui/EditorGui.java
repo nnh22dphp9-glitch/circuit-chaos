@@ -443,8 +443,8 @@ public class EditorGui extends BaseGui implements GuiHelper {
         editorMenu.add(saveMenuItem);
         editorMenu.addSeparator();
         editorMenu.add(createZoomMenu());
-        menuBar.add(textAndMenuSupplier.createLanguageSelectorMenu());
-        menuBar.add(textAndMenuSupplier.createHelpMenu());
+        menuBar.add(createLanguageSelectorMenu());
+        menuBar.add(helpMenuSupplier.createHelpMenu());
         frame.setJMenuBar(menuBar);
     }
 

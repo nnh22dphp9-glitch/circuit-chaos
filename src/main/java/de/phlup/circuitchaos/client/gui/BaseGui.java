@@ -27,12 +27,17 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.event.ActionEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.awt.image.BufferedImage;
+import java.beans.PropertyChangeListener;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+
+import static de.phlup.circuitchaos.client.gui.TextSupplier.LANGUAGES;
 
 @Slf4j
 @Getter
@@ -41,7 +46,8 @@ public abstract class BaseGui {
     protected final ResourceLoader          resourceLoader;
     protected final ResourcePatternResolver resourcePatternResolver;
     protected final ClientSettings          clientSettings;
-    protected final TextAndMenuSupplier     textAndMenuSupplier;
+    protected final TextSupplier            textSupplier;
+    protected final HelpMenuSupplier        helpMenuSupplier;
     protected final AudioSupplier           audioSupplier;
     protected final ImageSupplier           imageSupplier;
 
@@ -55,6 +61,9 @@ public abstract class BaseGui {
     protected       float                        zoomFactor;
     protected final Map<Position, BufferedImage> images = new HashMap<>();
 
+    private JMenu zoom;
+    private JMenu languageMenu;
+
     public BaseGui(@NotNull ResourceLoader resourceLoader,
                    @NotNull ResourcePatternResolver resourcePatternResolver,
                    @NotNull ClientSettings clientSettings,
@@ -67,10 +76,45 @@ public abstract class BaseGui {
         if (audioSupplier != null) {
             this.audioSupplier.setThemePath(theme.getPath());
         }
+        this.textSupplier = new TextSupplier(resourcePatternResolver, clientSettings.getLanguage());
         this.imageSupplier = new ImageSupplier(theme, resourceLoader, resourcePatternResolver);
-        this.textAndMenuSupplier = new TextAndMenuSupplier(imageSupplier, resourcePatternResolver, clientSettings);
+        this.helpMenuSupplier = new HelpMenuSupplier(imageSupplier, textSupplier);
         courseJPanel = new CourseJPanel(imageSupplier);
         this.zoomFactor = clientSettings.getDefaultZoom();
+
+        PropertyChangeListener languageChangeListener = evt -> refreshLanguage();
+        textSupplier.addLanguageChangeListener(languageChangeListener);
+        mainFrame.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosed(WindowEvent e) {
+                textSupplier.removeLanguageChangeListener(languageChangeListener);
+            }
+        });
+    }
+
+    protected void refreshLanguage() {
+        zoom.setText(textSupplier.get("menu.zoom"));
+        languageMenu.setText(textSupplier.get("menu.language"));
+        helpMenuSupplier.getHelpMenu().setText(textSupplier.get("menu.help"));
+    }
+
+    protected JMenu createLanguageSelectorMenu() {
+        languageMenu = new JMenu(textSupplier.get("menu.language"));
+        ButtonGroup languageGroup = new ButtonGroup();
+
+        LANGUAGES.forEach((code, language) -> {
+            JRadioButtonMenuItem item = new JRadioButtonMenuItem(language.get("language.name").toString());
+            item.setSelected(code.equals(clientSettings.getLanguage()));
+            item.addActionListener(event -> {
+                clientSettings.setLanguage(code);
+                textSupplier.setLanguage(code);
+                helpMenuSupplier.rebuildHelpMenu();
+            });
+            languageGroup.add(item);
+            languageMenu.add(item);
+        });
+
+        return languageMenu;
     }
 
     private ClientSettings.Theme determineTheme() {
@@ -102,7 +146,7 @@ public abstract class BaseGui {
     }
 
     protected JMenu createZoomMenu() {
-        JMenu       zoom      = new JMenu("Zoom");
+        zoom = new JMenu(textSupplier.get("menu.zoom"));
         ButtonGroup zoomGroup = new ButtonGroup();
         createZoomButton("25 %", zoomGroup, zoom);
         createZoomButton("50 %", zoomGroup, zoom);

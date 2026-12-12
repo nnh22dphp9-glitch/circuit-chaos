@@ -323,11 +323,11 @@ public class Game {
     }
 
     private String checkForCheating(Robot robot, Robot initial) {
-        if (robot.isOnCourse() != initial.isOnCourse())  {
+        if (robot.isOnCourse() != initial.isOnCourse()) {
             return "The robot tried to get on or off the course.";
         }
         List<Programme> programmes = new ArrayList<>();
-        boolean hasWeapon = false;
+        boolean         hasWeapon  = false;
         for (Module module : robot.getModules()) {
             if (!initial.hasModule(module.getType())) {
                 return "The robot tried to get a new module (" + module.getType().getModuleName() + ").";
@@ -344,7 +344,7 @@ public class Game {
                 return "The robot tried to get rid of a module (" + module.getType().getModuleName() + ").";
             }
         }
-        for (int phase=0; phase<5; phase++) {
+        for (int phase = 0; phase < 5; phase++) {
             Programme step = robot.getProgram()[phase];
             if (step == null) {
                 return "All 5 phases must be programmed. Phase " + (phase + 1) + " wasn't.";
@@ -391,7 +391,7 @@ public class Game {
         if (robot.getDamage() != initial.getDamage()) {
             return "The robot tried to manipulate its damage.";
         }
-        if (!robot.getArchivePosition().equals(initial.getArchivePosition()) ||  robot.getArchiveLevel() != initial.getArchiveLevel()) {
+        if (!robot.getArchivePosition().equals(initial.getArchivePosition()) || robot.getArchiveLevel() != initial.getArchiveLevel()) {
             return "The robot tried to manipulate its archive position or level.";
         }
         if (robot.getNextCheckpoint() != initial.getNextCheckpoint()) {
