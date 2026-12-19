@@ -1,7 +1,7 @@
 package de.phlup.circuitchaos.client.gui;
 
 import de.phlup.circuitchaos.client.service.ImageSupplier;
-import de.phlup.circuitchaos.common.enums.ObjectType;
+import de.phlup.circuitchaos.common.enums.ProgramType;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
@@ -20,6 +20,7 @@ import java.awt.Image;
 
 import static de.phlup.circuitchaos.client.gui.PictureConstants.*;
 import static de.phlup.circuitchaos.common.enums.ModuleType.*;
+import static de.phlup.circuitchaos.common.enums.ObjectType.*;
 
 @RequiredArgsConstructor
 public class HelpMenuSupplier {
@@ -54,8 +55,35 @@ public class HelpMenuSupplier {
             modules.add(weapons);
 
             JMenu dispensers = new JMenu(textSupplier.get("menu.help.modules.dispensers"));
-            dispensers.add(createEntry("menu.help.modules.dispensers.mine_layer", getGfxOfModuleType(MINE_LAYER), getGfxOfObjectType(ObjectType.MINE)));
+            dispensers.add(createEntry("menu.help.modules.dispensers.bridge_projector", getGfxOfModuleType(BRIDGE_PROJECTOR), GFX_OPEN_FLOOR + "0"));
+            dispensers.add(createEntry("menu.help.modules.dispensers.glue_dispenser", getGfxOfModuleType(GLUE_DISPENSER), getGfxOfObjectType(GLUE) + "0", getGfxOfObjectType(GLUE) + "1", getGfxOfObjectType(GLUE) + "2"));
+            dispensers.add(createEntry("menu.help.modules.dispensers.oil_dispenser", getGfxOfModuleType(OIL_DISPENSER), getGfxOfObjectType(OIL) + "0", getGfxOfObjectType(OIL) + "1", getGfxOfObjectType(OIL) + "2"));
+            dispensers.add(createEntry("menu.help.modules.dispensers.mobile_teleporter", getGfxOfModuleType(MOBILE_TELEPORTER), getGfxOfObjectType(TELEPORTER)));
+            dispensers.add(createEntry("menu.help.modules.dispensers.mobile_randomizer", getGfxOfModuleType(MOBILE_RANDOMIZER), getGfxOfObjectType(RANDOMIZER)));
+            dispensers.add(createEntry("menu.help.modules.dispensers.mine_layer", getGfxOfModuleType(MINE_LAYER), getGfxOfObjectType(MINE)));
+            dispensers.add(createEntry("menu.help.modules.dispensers.proximity_mine_layer", getGfxOfModuleType(PROXIMITY_MINE_LAYER), getGfxOfObjectType(PROXIMITY_MINE)));
             modules.add(dispensers);
+
+            JMenu movement = new JMenu(textSupplier.get("menu.help.modules.movement"));
+            movement.add(createEntry("menu.help.modules.movement.hovercraft", getGfxOfModuleType(HOVERCRAFT), FOLDER_ROBOTS_FLYING + imageSupplier.getKnownRobotPictures().getFirst()));
+            movement.add(createEntry("menu.help.modules.movement.extra_program", getGfxOfModuleType(EXTRA_PROGRAM), GFX_PROGRAMME_NOT_SET));
+            movement.add(createEntry("menu.help.modules.movement.overdrive", getGfxOfModuleType(OVERDRIVE), GFX_PROGRAMME.get(ProgramType.MOVE_4)));
+            movement.add(createEntry("menu.help.modules.movement.reverse_drive", getGfxOfModuleType(REVERSE_DRIVE), GFX_PROGRAMME.get(ProgramType.BACKUP_2)));
+            movement.add(createEntry("menu.help.modules.movement.brakes", getGfxOfModuleType(BRAKES)));
+            movement.add(createEntry("menu.help.modules.movement.gyroscopic_stabilizer", getGfxOfModuleType(GYROSCOPIC_STABILIZER)));
+            modules.add(movement);
+
+            JMenu defense = new JMenu(textSupplier.get("menu.help.modules.defense"));
+            defense.add(createEntry("menu.help.modules.defense.layered_armor", getGfxOfModuleType(LAYERED_ARMOR)));
+            defense.add(createEntry("menu.help.modules.defense.shield", getGfxOfModuleType(SHIELD), GFX_ADD_ON_SHIELD));
+            defense.add(createEntry("menu.help.modules.defense.power_down_shield", getGfxOfModuleType(POWER_DOWN_SHIELD), GFX_ADD_ON_POWER_DOWN_SHIELD));
+            modules.add(defense);
+
+            JMenu other = new JMenu(textSupplier.get("menu.help.modules.other"));
+            other.add(createEntry("menu.help.modules.other.mechanical_arm", getGfxOfModuleType(MECHANICAL_ARM)));
+            other.add(createEntry("menu.help.modules.other.ramming_armor", getGfxOfModuleType(RAMMING_ARMOR), GFX_ADD_ON_RAMMING_ARMOR));
+            other.add(createEntry("menu.help.modules.other.superior_archive_copy", getGfxOfModuleType(SUPERIOR_ARCHIVE_COPY)));
+            modules.add(other);
             helpMenu.add(modules);
 
             JMenu courseElements = new JMenu(textSupplier.get("menu.help.course_elements"));
@@ -71,22 +99,29 @@ public class HelpMenuSupplier {
     }
 
     private JMenu createEntry(String key, String... imagePaths) {
-        JMenu  entry   = new JMenu(textSupplier.get(key + ".name"));
+        String title   = textSupplier.get(key + ".name");
+        JMenu  entry   = new JMenu(title);
         JPanel content = new JPanel(new BorderLayout(12, 0));
         content.setBorder(new EmptyBorder(8, 8, 8, 8));
 
         JPanel images = new JPanel();
         images.setLayout(new BoxLayout(images, BoxLayout.Y_AXIS));
-        ImageIcon menuIcon = null;
         if (imagePaths != null) {
-            menuIcon = createMenuItem(imagePaths, menuIcon, images);
-        }
-        if (menuIcon != null) {
-            entry.setIcon(menuIcon);
+            ImageIcon menuIcon = createMenuIcon(imagePaths, images);
+            if (menuIcon != null) {
+                entry.setIcon(menuIcon);
+            }
         }
         if (images.getComponentCount() > 0) {
             content.add(images, BorderLayout.WEST);
         }
+
+        JTextArea titleArea = new JTextArea(title);
+        titleArea.setEditable(false);
+        titleArea.setLineWrap(false);
+        titleArea.setWrapStyleWord(false);
+        titleArea.setOpaque(false);
+        content.add(titleArea, BorderLayout.NORTH);
 
         JTextArea description = new JTextArea(textSupplier.get(key + ".description"));
         description.setEditable(false);
@@ -99,7 +134,8 @@ public class HelpMenuSupplier {
         return entry;
     }
 
-    private ImageIcon createMenuItem(String[] imagePaths, ImageIcon menuIcon, JPanel images) {
+    private ImageIcon createMenuIcon(String[] imagePaths, JPanel images) {
+        ImageIcon menuIcon = null;
         for (String imagePath : imagePaths) {
             if (imagePath == null) {
                 continue;

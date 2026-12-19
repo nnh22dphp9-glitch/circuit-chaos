@@ -21,6 +21,7 @@ import de.phlup.circuitchaos.common.model.course.Robot;
 import de.phlup.circuitchaos.common.records.Position;
 import de.phlup.circuitchaos.common.records.Programme;
 import de.phlup.circuitchaos.common.settings.ClientSettings.Theme;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
@@ -59,6 +60,7 @@ public class ImageSupplier {
     private final Theme                  theme;
     private final int                    imageSize;
     private final ImageIcon              emptyImage;
+    @Getter
     private final List<String>           knownRobotPictures;
 
     public ImageSupplier(Theme theme, ResourceLoader resourceLoader, ResourcePatternResolver resourcePatternResolver) throws IOException {
