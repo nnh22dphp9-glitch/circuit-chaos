@@ -239,7 +239,7 @@ Lasers and beams generally fire in the direction the robot is facing. The except
 
 For a weapon mounted on a robot, the first point hit is the next space in front of the robot; for a course-mounted weapon, it is the space on which the weapon itself is mounted. The shot then continues to the edge of the course.
 
-A shot is stopped by a robot it hits (exception: **High Power Laser**). The current code check also shows that shots are blocked if there is a SOLID wall, ONE_WAY_RED wall, a repulsor, a LEDGE, or a RAMP_UP on the shooter's side, or a SOLID wall or repulsor on the target side. A ONE_WAY_GREEN wall on the shooter's side does not block the shot. The High Power Laser has special handling and can continue the beam past the first target to a second target, even across an obstacle. Elevation differences are deliberately ignored when shooting: A LEDGE does not stop a shot. However, a robot on a different elevation can still be hit and stop the shot.
+A shot is stopped by a robot it hits (exception: **High Power Laser**). Shots are blocked by a wall, meaning if there is a SOLID wall, ONE_WAY_RED wall, a repulsor, a LEDGE, or a RAMP_UP on the shooter's side, or a SOLID wall or repulsor on the target side. A ONE_WAY_GREEN wall on the shooter's side does not block the shot. The High Power Laser has special handling and can continue the beam past the first target to a second target, even across an obstacle. Elevation differences are deliberately ignored when shooting: A LEDGE does not stop a shot. However, a robot on a different elevation can still be hit and stop the shot.
 
 The weapons have the following effects:
 

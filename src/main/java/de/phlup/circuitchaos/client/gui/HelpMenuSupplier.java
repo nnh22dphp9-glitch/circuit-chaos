@@ -1,9 +1,12 @@
 package de.phlup.circuitchaos.client.gui;
 
 import de.phlup.circuitchaos.client.service.ImageSupplier;
+import de.phlup.circuitchaos.common.enums.ObjectType;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
+import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 import javax.swing.JMenu;
@@ -11,6 +14,7 @@ import javax.swing.JPanel;
 import javax.swing.JTextArea;
 import javax.swing.border.EmptyBorder;
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Image;
 
@@ -38,12 +42,19 @@ public class HelpMenuSupplier {
 
             JMenu modules = new JMenu(textSupplier.get("menu.help.modules"));
             JMenu weapons = new JMenu(textSupplier.get("menu.help.modules.weapons"));
-            weapons.add(createEntry("menu.help.modules.weapons.main_laser", getGfxOfModuleType(MAIN_LASER)));
-            weapons.add(createEntry("menu.help.modules.weapons.high_power_laser", getGfxOfModuleType(HIGH_POWER_LASER)));
+            weapons.add(createEntry("menu.help.modules.weapons.main_laser", getGfxOfModuleType(MAIN_LASER), GFX_LASER_BEAM_1));
+            weapons.add(createEntry("menu.help.modules.weapons.double_barrel_laser", getGfxOfModuleType(DOUBLE_BARREL_LASER), GFX_LASER_BEAM_1));
+            weapons.add(createEntry("menu.help.modules.weapons.high_power_laser", getGfxOfModuleType(HIGH_POWER_LASER), GFX_LASER_BEAM_1));
+            weapons.add(createEntry("menu.help.modules.weapons.rear_laser", getGfxOfModuleType(REAR_LASER), GFX_LASER_BEAM_1));
+            weapons.add(createEntry("menu.help.modules.weapons.exchange_beam", getGfxOfModuleType(EXCHANGE_BEAM), GFX_EXCHANGE_BEAM));
+            weapons.add(createEntry("menu.help.modules.weapons.pressure_beam", getGfxOfModuleType(PRESSURE_BEAM), GFX_PRESSURE_BEAM));
+            weapons.add(createEntry("menu.help.modules.weapons.tractor_beam", getGfxOfModuleType(TRACTOR_BEAM), GFX_TRACTOR_BEAM));
+            weapons.add(createEntry("menu.help.modules.weapons.spin_left_beam", getGfxOfModuleType(SPIN_LEFT_BEAM), GFX_SPIN_LEFT_BEAM));
+            weapons.add(createEntry("menu.help.modules.weapons.spin_right_beam", getGfxOfModuleType(SPIN_RIGHT_BEAM), GFX_SPIN_RIGHT_BEAM));
             modules.add(weapons);
 
             JMenu dispensers = new JMenu(textSupplier.get("menu.help.modules.dispensers"));
-            dispensers.add(createEntry("menu.help.modules.dispensers.mine_layer", getGfxOfModuleType(MINE_LAYER)));
+            dispensers.add(createEntry("menu.help.modules.dispensers.mine_layer", getGfxOfModuleType(MINE_LAYER), getGfxOfObjectType(ObjectType.MINE)));
             modules.add(dispensers);
             helpMenu.add(modules);
 
@@ -59,18 +70,22 @@ public class HelpMenuSupplier {
         }
     }
 
-    private JMenu createEntry(String key, String imagePath) {
-        JMenu     entry = new JMenu(textSupplier.get(key + ".name"));
-        ImageIcon image = null;
-        if (imagePath != null) {
-            image = imageSupplier.getImageIconPlain(imagePath);
-            entry.setIcon(scale(image, 32, 32));
-        }
-
+    private JMenu createEntry(String key, String... imagePaths) {
+        JMenu  entry   = new JMenu(textSupplier.get(key + ".name"));
         JPanel content = new JPanel(new BorderLayout(12, 0));
         content.setBorder(new EmptyBorder(8, 8, 8, 8));
-        if (image != null) {
-            content.add(new JLabel(scale(image, 96, 96)), BorderLayout.WEST);
+
+        JPanel images = new JPanel();
+        images.setLayout(new BoxLayout(images, BoxLayout.Y_AXIS));
+        ImageIcon menuIcon = null;
+        if (imagePaths != null) {
+            menuIcon = createMenuItem(imagePaths, menuIcon, images);
+        }
+        if (menuIcon != null) {
+            entry.setIcon(menuIcon);
+        }
+        if (images.getComponentCount() > 0) {
+            content.add(images, BorderLayout.WEST);
         }
 
         JTextArea description = new JTextArea(textSupplier.get(key + ".description"));
@@ -84,12 +99,34 @@ public class HelpMenuSupplier {
         return entry;
     }
 
-    private ImageIcon scale(ImageIcon icon, int maxWidth, int maxHeight) {
+    private ImageIcon createMenuItem(String[] imagePaths, ImageIcon menuIcon, JPanel images) {
+        for (String imagePath : imagePaths) {
+            if (imagePath == null) {
+                continue;
+            }
+            ImageIcon image = imageSupplier.getImageIconPlain(imagePath);
+            if (image == null) {
+                continue;
+            }
+            if (menuIcon == null) {
+                menuIcon = scale(image, 32);
+            }
+            if (images.getComponentCount() > 0) {
+                images.add(Box.createVerticalStrut(8));
+            }
+            JLabel imageLabel = new JLabel(scale(image, 96));
+            imageLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+            images.add(imageLabel);
+        }
+        return menuIcon;
+    }
+
+    private ImageIcon scale(ImageIcon icon, int maxWidth) {
         Image image          = icon.getImage();
         int   originalWidth  = icon.getIconWidth();
         int   originalHeight = icon.getIconHeight();
 
-        double scale  = Math.min((double) maxWidth / originalWidth, (double) maxHeight / originalHeight);
+        double scale  = Math.min(1.0, (double) maxWidth / originalWidth);
         int    width  = (int) Math.round(originalWidth * scale);
         int    height = (int) Math.round(originalHeight * scale);
 
