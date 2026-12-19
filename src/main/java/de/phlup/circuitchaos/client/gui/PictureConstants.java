@@ -56,6 +56,8 @@ public interface PictureConstants {
     String GFX_SPIN_RIGHT_BEAM = FOLDER_BEAMS + "spin-right-beam";
     String GFX_TRACTOR_BEAM    = FOLDER_BEAMS + "tractor-beam";
 
+    String ICON_GEARS_CCW      = FOLDER_FLOOR + "gears-ccw-icon";
+    String ICON_GEARS_CW       = FOLDER_FLOOR + "gears-cw-icon";
     String GFX_OPEN_FLOOR      = FOLDER_FLOOR + "open-floor/open-floor-";
     String GFX_GEARS_SOCKET    = FOLDER_FLOOR + "gears-socket";
     String GFX_GEARS_CCW       = FOLDER_FLOOR + "gears-ccw";
@@ -69,6 +71,7 @@ public interface PictureConstants {
     String GFX_SELECTION       = FOLDER_FLOOR + "selection";
     String GFX_SWITCH          = FOLDER_FLOOR + "switch";
 
+    String ICON_ABYSS    = FOLDER_FLOOR_ABYSS + "abyss";
     String GFX_ABYSS_BG  = FOLDER_FLOOR_ABYSS + "abyss-background";
     String GFX_ABYSS_E   = FOLDER_FLOOR_ABYSS + "abyss_e";
     String GFX_ABYSS_E_N = FOLDER_FLOOR_ABYSS + "abyss_e_n";
@@ -104,6 +107,14 @@ public interface PictureConstants {
     String GFX_CONVEYOR_BELT_EXPRESS_CCW        = FOLDER_FLOOR_CONVEYOR_BELTS + "express-ccw";
     String GFX_CONVEYOR_BELT_EXPRESS_CW         = FOLDER_FLOOR_CONVEYOR_BELTS + "express-cw";
     String GFX_CONVEYOR_BELT_EXPRESS_CW_CCW     = FOLDER_FLOOR_CONVEYOR_BELTS + "express-cw-ccw";
+    String ICON_CONVEYOR_BELT_STRAIGHT          = FOLDER_FLOOR_CONVEYOR_BELTS + "icons/straight";
+    String ICON_CONVEYOR_BELT_CCW               = FOLDER_FLOOR_CONVEYOR_BELTS + "icons/ccw";
+    String ICON_CONVEYOR_BELT_CW                = FOLDER_FLOOR_CONVEYOR_BELTS + "icons/cw";
+    String ICON_CONVEYOR_BELT_CW_CCW            = FOLDER_FLOOR_CONVEYOR_BELTS + "icons/cw-ccw";
+    String ICON_CONVEYOR_BELT_EXPRESS_STRAIGHT  = FOLDER_FLOOR_CONVEYOR_BELTS + "icons/express-straight";
+    String ICON_CONVEYOR_BELT_EXPRESS_CCW       = FOLDER_FLOOR_CONVEYOR_BELTS + "icons/express-ccw";
+    String ICON_CONVEYOR_BELT_EXPRESS_CW        = FOLDER_FLOOR_CONVEYOR_BELTS + "icons/express-cw";
+    String ICON_CONVEYOR_BELT_EXPRESS_CW_CCW    = FOLDER_FLOOR_CONVEYOR_BELTS + "icons/express-cw-ccw";
 
     String GFX_ADD_ON_DISPENSER         = FOLDER_ADD_ONS + "dispenser";
     String GFX_ADD_ON_LASER             = FOLDER_ADD_ONS + "laser";
