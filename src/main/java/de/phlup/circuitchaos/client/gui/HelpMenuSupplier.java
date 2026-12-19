@@ -11,6 +11,7 @@ import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
@@ -18,6 +19,7 @@ import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Image;
 
 import static de.phlup.circuitchaos.client.gui.PictureConstants.*;
@@ -205,11 +207,47 @@ public class HelpMenuSupplier {
         description.setLineWrap(true);
         description.setWrapStyleWord(true);
         description.setOpaque(false);
-        description.setPreferredSize(new Dimension(300, 90));
-        details.add(description, BorderLayout.CENTER);
+        description.setFocusable(false);
+        Dimension descriptionSize = getDescriptionSize(description);
+        description.setPreferredSize(descriptionSize);
+        JScrollPane descriptionPane = new JScrollPane(description);
+        descriptionPane.setBorder(null);
+        descriptionPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        descriptionPane.setFocusable(false);
+        descriptionPane.setPreferredSize(new Dimension(descriptionSize.width, Math.min(420, descriptionSize.height)));
+        details.add(descriptionPane, BorderLayout.CENTER);
         content.add(details, BorderLayout.CENTER);
         entry.add(content);
         return entry;
+    }
+
+    private Dimension getDescriptionSize(JTextArea description) {
+        int width = 360;
+        int wrapWidth = width - 32;
+        FontMetrics metrics = description.getFontMetrics(description.getFont());
+        int lineCount = 0;
+
+        for (String paragraph : description.getText().split("\\R", -1)) {
+            if (paragraph.isEmpty()) {
+                lineCount++;
+                continue;
+            }
+            int lineWidth = 0;
+            for (String word : paragraph.split("\\s+")) {
+                int wordWidth = metrics.stringWidth(word);
+                int separatorWidth = lineWidth == 0 ? 0 : metrics.charWidth(' ');
+                if (lineWidth > 0 && lineWidth + separatorWidth + wordWidth > wrapWidth) {
+                    lineCount++;
+                    lineWidth = wordWidth;
+                } else {
+                    lineWidth += separatorWidth + wordWidth;
+                }
+            }
+            lineCount++;
+        }
+
+        int height = Math.max(90, lineCount * metrics.getHeight() + 16);
+        return new Dimension(width, height);
     }
 
     private ImageIcon createMenuIcon(String[] imagePaths, JPanel images) {
