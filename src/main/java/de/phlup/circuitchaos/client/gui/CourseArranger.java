@@ -16,14 +16,17 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.swing.AbstractAction;
 import javax.swing.BoxLayout;
+import javax.swing.DefaultListCellRenderer;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JList;
 import javax.swing.JPanel;
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.Graphics2D;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -33,6 +36,7 @@ import java.awt.event.WindowEvent;
 import java.awt.image.BufferedImage;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.Locale;
 import java.util.stream.Stream;
 
 @Slf4j
@@ -48,7 +52,7 @@ public class CourseArranger implements GuiHelper {
     private final JComboBox<Integer>    computerPlayers = new JComboBox<>();
 
     @Getter
-    private final JButton playButton   = new JButton("Play");
+    private final JButton playButton   = new JButton();
     private final JPanel  chooserPanel = new JPanel(new BorderLayout());
     private final JLabel  regPlayers   = new JLabel(" 1 ");
     private final JLabel  regWatchers  = new JLabel(" 0 ");
@@ -123,9 +127,9 @@ public class CourseArranger implements GuiHelper {
         Stream.of(ModuleType.values())
               .filter(mt -> isWeapon == mt.isWeapon())
               .filter(mt -> isDispenser == (mt.getStock() > 0 && mt != ModuleType.EXTRA_PROGRAM && mt != ModuleType.LAYERED_ARMOR))
-              .sorted(Comparator.comparing(ModuleType::getModuleNameKey))
+              .sorted(Comparator.comparing(ModuleType::name))
               .forEach(mt -> {
-                  JCheckBox moduleCheckBox = new JCheckBox(textSupplier.get(mt.getModuleNameKey()), clientSettings.getDefaultModules().contains(mt.name()));
+                  JCheckBox moduleCheckBox = new JCheckBox(textSupplier.get("module_name." + mt.name().toLowerCase(Locale.ROOT)), clientSettings.getDefaultModules().contains(mt.name()));
                   defaultModulesPanel.add(moduleCheckBox);
                   moduleCheckBox.addActionListener(actionEvent -> {
                       if (!moduleCheckBox.isSelected()) {
@@ -141,6 +145,17 @@ public class CourseArranger implements GuiHelper {
     private JPanel createGoalChooser() {
         JPanel panel = new JPanel(new BorderLayout());
         panel.add(new JLabel(" "), BorderLayout.NORTH);
+        goal.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
+                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+                if (value instanceof Goal selectedGoal) {
+                    String key = "course_arranger.goal." + selectedGoal.name().toLowerCase(Locale.ROOT);
+                    setText(textSupplier.get(key));
+                }
+                return this;
+            }
+        });
         for (Goal g : Goal.values()) {
             goal.addItem(g);
         }
@@ -166,7 +181,7 @@ public class CourseArranger implements GuiHelper {
         addComponentToPanel(new JLabel(" "), panel, gbl, 1, 1, 1, GridBagConstraints.WEST);
         addComponentToPanel(new JLabel(" " + textSupplier.get("course_arranger.registered_players") + ":     "), panel, gbl, 1, 2, 1, GridBagConstraints.WEST);
         addComponentToPanel(regPlayers, panel, gbl, 2, 2, 1, GridBagConstraints.EAST);
-        addComponentToPanel(new JLabel(" " + textSupplier.get("course_arranger.registered_players") + ":     "), panel, gbl, 1, 3, 1, GridBagConstraints.WEST);
+        addComponentToPanel(new JLabel(" " + textSupplier.get("course_arranger.registered_watchers") + ":     "), panel, gbl, 1, 3, 1, GridBagConstraints.WEST);
         addComponentToPanel(regWatchers, panel, gbl, 2, 3, 1, GridBagConstraints.EAST);
         addComponentToPanel(new JLabel(" "), panel, gbl, 1, 4, 1, GridBagConstraints.WEST);
         return panel;
@@ -194,6 +209,7 @@ public class CourseArranger implements GuiHelper {
         });
         courseChooser.add(courseList, BorderLayout.CENTER);
 
+        playButton.setText(textSupplier.get("course_arranger.play_button"));
         playButton.addActionListener(new AbstractAction() {
             @Override
             public void actionPerformed(ActionEvent e) {

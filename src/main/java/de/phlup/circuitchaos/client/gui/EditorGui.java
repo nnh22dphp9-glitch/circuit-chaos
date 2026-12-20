@@ -57,6 +57,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -488,7 +489,7 @@ public class EditorGui extends BaseGui implements GuiHelper {
             if (fileChooser.showSaveDialog(mainFrame) == APPROVE_OPTION) {
                 Path path = fileChooser.getSelectedFile().toPath();
                 currentFileDirectory = path.toFile();
-                if (!path.toString().toLowerCase().endsWith(".json")) {
+                if (!path.toString().toLowerCase(Locale.ROOT).endsWith(".json")) {
                     path = path.resolveSibling(path.getFileName() + ".json");
                 }
                 courseLoader.saveCourse(course, path);

@@ -5,6 +5,7 @@ import de.phlup.circuitchaos.common.enums.ObjectType;
 import de.phlup.circuitchaos.common.enums.ProgramType;
 import de.phlup.circuitchaos.common.enums.WallType;
 
+import java.util.Locale;
 import java.util.Map;
 
 public interface PictureConstants {
@@ -152,7 +153,7 @@ public interface PictureConstants {
     String GFX_PORTAL_TARGET_SUFFIX = "-target";
 
     static String getGfxOfModuleType(ModuleType moduleType) {
-        return FOLDER_MODULES + moduleType.getPicture();
+        return FOLDER_MODULES + moduleType.name().toLowerCase(Locale.ROOT).replace('_', '-');
     }
 
     Map<ProgramType, String> GFX_PROGRAMME = Map.of(

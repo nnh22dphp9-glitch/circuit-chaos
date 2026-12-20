@@ -101,7 +101,7 @@ public class ToolTipTexts {
 
     private static String getToolTipText(Module module) {
         StringBuilder ttt = new StringBuilder()
-                .append(INCREMENT).append(INCREMENT).append("<strong>").append(module.getType().getModuleNameKey()).append("</strong>"); // TODO textSupplier
+                .append(INCREMENT).append(INCREMENT).append("<strong>").append(module.getType().name()).append("</strong>"); // TODO textSupplier
         if (module.getType().getStock() > 0) {
             ttt.append(", Stock: ").append(module.getStock()).append(" / ").append(module.getType().getStock());
         }

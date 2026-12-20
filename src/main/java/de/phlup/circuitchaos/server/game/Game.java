@@ -330,18 +330,18 @@ public class Game {
         boolean         hasWeapon  = false;
         for (Module module : robot.getModules()) {
             if (!initial.hasModule(module.getType())) {
-                return "The robot tried to get a new module (" + module.getType().getModuleNameKey() + ").";
+                return "The robot tried to get a new module (" + module.getType().name() + ").";
             }
             if (module.getType().isWeapon()) {
                 hasWeapon = true;
             }
             if (module.getStock() != initial.getModule(module.getType()).getStock()) {
-                return "The robot tried to manipulate the stock of module " + module.getType().getModuleNameKey() + ".";
+                return "The robot tried to manipulate the stock of module " + module.getType().name() + ".";
             }
         }
         for (Module module : initial.getModules()) {
             if (!robot.hasModule(module.getType())) {
-                return "The robot tried to get rid of a module (" + module.getType().getModuleNameKey() + ").";
+                return "The robot tried to get rid of a module (" + module.getType().name() + ").";
             }
         }
         for (int phase = 0; phase < 5; phase++) {

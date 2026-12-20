@@ -178,7 +178,7 @@ public class ProgramRobotGui implements GuiHelper {
     private void fillModulePanel(JPanel panel) {
         for (Module module : robot.getModules()) {
             JLabel p = new JLabel(imageSupplier.getImageIcon(module.getType(), 1));
-            p.setToolTipText(module.getType().getModuleNameKey()); // TODO textSupplier
+            p.setToolTipText(module.getType().name()); // TODO textSupplier
             panel.add(p);
         }
     }
