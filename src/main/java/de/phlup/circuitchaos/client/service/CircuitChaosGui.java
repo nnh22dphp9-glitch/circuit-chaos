@@ -7,6 +7,7 @@ import de.phlup.circuitchaos.client.gui.EditorGui;
 import de.phlup.circuitchaos.client.gui.GameGui;
 import de.phlup.circuitchaos.client.gui.GuiHelper;
 import de.phlup.circuitchaos.client.gui.PictureConstants;
+import de.phlup.circuitchaos.client.gui.TextSupplier;
 import de.phlup.circuitchaos.common.CircuitChaosException;
 import de.phlup.circuitchaos.common.model.GameAttributes;
 import de.phlup.circuitchaos.common.model.GameItem;
@@ -14,7 +15,6 @@ import de.phlup.circuitchaos.common.model.Registration;
 import de.phlup.circuitchaos.common.settings.ClientSettings;
 import de.phlup.circuitchaos.common.settings.GameSettings;
 import de.phlup.circuitchaos.server.GlobalServerAttributes;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.annotation.Profile;
@@ -53,7 +53,6 @@ import java.util.UUID;
 @Slf4j
 @Service
 @Profile("!headless")
-@RequiredArgsConstructor
 public class CircuitChaosGui implements GuiHelper {
 
     private static final String TEXT_NO_GAME_FOUND = "  ---   no preparing game found on server   ---  ";
@@ -68,13 +67,27 @@ public class CircuitChaosGui implements GuiHelper {
     private final AudioSupplier            audioSupplier;
     private final CourseLoader             courseLoader;
     private final ObjectMapper             objectMapper;
-
+    private final TextSupplier             textSupplier;
 
     private ImageSupplier       imageSupplier;
     private JTextArea           serverAddressInput;
     private JComboBox<GameItem> gameChooser;
     private JButton             watchButton;
     private JButton             playButton;
+
+    public CircuitChaosGui(ResourceLoader resourceLoader, ResourcePatternResolver resourcePatternResolver, ClientSettings clientSettings,
+                           ClientToServerConnection clientToServerConnection, GameSettings gameSettings, AudioSupplier audioSupplier,
+                           CourseLoader courseLoader, ObjectMapper objectMapper) {
+        this.resourceLoader = resourceLoader;
+        this.resourcePatternResolver = resourcePatternResolver;
+        this.clientSettings = clientSettings;
+        this.clientToServerConnection = clientToServerConnection;
+        this.gameSettings = gameSettings;
+        this.audioSupplier = audioSupplier;
+        this.courseLoader = courseLoader;
+        this.objectMapper = objectMapper;
+        this.textSupplier = new TextSupplier(resourcePatternResolver, clientSettings.getLanguage());
+    }
 
     @SuppressWarnings("unused")
     @EventListener(ApplicationReadyEvent.class)
@@ -115,7 +128,7 @@ public class CircuitChaosGui implements GuiHelper {
         showEditor.setEnabled(true);
         showEditor.addActionListener(e -> {
             try {
-                new EditorGui(resourceLoader, resourcePatternResolver, clientSettings, courseLoader).open();
+                new EditorGui(resourceLoader, resourcePatternResolver, clientSettings, courseLoader, textSupplier).open();
             } catch (IOException ioe) {
                 log.error("IOException on initiating theme", ioe);
             }
@@ -232,9 +245,9 @@ public class CircuitChaosGui implements GuiHelper {
 
             gameAttributes = new GameAttributes(gameId, clientRegistration, gameUrl + "/" + gameId, false);
 
-            GameGui gui = new GameGui(resourceLoader, resourcePatternResolver, audioSupplier, clientToServerConnection, gameAttributes, clientSettings);
+            GameGui gui = new GameGui(resourceLoader, resourcePatternResolver, audioSupplier, textSupplier, clientToServerConnection, gameAttributes, clientSettings);
             gameAttributes.setGameGui(gui);
-            gui.setCourseArranger(new CourseArranger(gui, gameSettings, courseLoader, objectMapper, clientSettings));
+            gui.setCourseArranger(new CourseArranger(gui, gameSettings, courseLoader, objectMapper, clientSettings, textSupplier));
         } catch (Exception exc) {
             log.error("Exception occurred - shutting game down", exc);
             if (gameAttributes != null) {
@@ -268,7 +281,7 @@ public class CircuitChaosGui implements GuiHelper {
             clientToServerConnection.registerAsWatcher(gameUrl, clientRegistration);
 
             gameAttributes = new GameAttributes(gameId, clientRegistration, gameUrl, watchOnly);
-            GameGui gameGui = new GameGui(resourceLoader, resourcePatternResolver, audioSupplier, clientToServerConnection, gameAttributes, clientSettings);
+            GameGui gameGui = new GameGui(resourceLoader, resourcePatternResolver, audioSupplier, textSupplier, clientToServerConnection, gameAttributes, clientSettings);
             gameAttributes.setGameGui(gameGui);
         } catch (Exception exc) {
             log.error("Exception occurred - shutting game down", exc);

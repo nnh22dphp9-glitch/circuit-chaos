@@ -56,13 +56,15 @@ public class CourseArranger implements GuiHelper {
     private final Collection<CourseInfo> courseInfos;
     private final ObjectMapper           objectMapper;
     private final ClientSettings         clientSettings;
+    private final TextSupplier           textSupplier;
 
 
-    public CourseArranger(GameGui game, GameSettings gameSettings, CourseLoader courseLoader, ObjectMapper objectMapper, ClientSettings clientSettings) {
+    public CourseArranger(GameGui game, GameSettings gameSettings, CourseLoader courseLoader, ObjectMapper objectMapper, ClientSettings clientSettings, TextSupplier textSupplier) {
         imageSupplier = game.getImageSupplier();
         courseInfos = courseLoader.loadCourses();
         this.objectMapper = objectMapper;
         this.clientSettings = clientSettings;
+        this.textSupplier = textSupplier;
 
         JPanel borderPanel = new JPanel(new BorderLayout());
         JPanel mainPanel   = new JPanel(new BorderLayout());
@@ -79,7 +81,7 @@ public class CourseArranger implements GuiHelper {
         borderPanel.add(new JLabel(new ImageIcon(new BufferedImage(10, 5, BufferedImage.TYPE_INT_ARGB))), BorderLayout.WEST);
 
         JPanel defaultModulePanel = new JPanel(new BorderLayout());
-        defaultModulePanel.add(new JLabel("Default Modules:"), BorderLayout.NORTH);
+        defaultModulePanel.add(new JLabel(textSupplier.get("course_arranger.default_modules") + ":"), BorderLayout.NORTH);
         JPanel defaultModulePanel2 = new JPanel(new BorderLayout());
         defaultModulePanel2.add(createDefaultModulePanel(clientSettings, true, false), BorderLayout.NORTH);
         defaultModulePanel2.add(createDefaultModulePanel(clientSettings, false, true), BorderLayout.CENTER);
@@ -107,23 +109,23 @@ public class CourseArranger implements GuiHelper {
         frame.requestFocus();
     }
 
-    private static JPanel createDefaultModulePanel(ClientSettings clientSettings, boolean isWeapon, boolean isDispenser) {
+    private JPanel createDefaultModulePanel(ClientSettings clientSettings, boolean isWeapon, boolean isDispenser) {
         JPanel defaultModulesPanel = new JPanel();
         defaultModulesPanel.setLayout(new BoxLayout(defaultModulesPanel, BoxLayout.Y_AXIS));
         defaultModulesPanel.add(new JLabel(" "));
         if (isWeapon) {
-            defaultModulesPanel.add(new JLabel("Weapons:"));
+            defaultModulesPanel.add(new JLabel(textSupplier.get("course_arranger.weapons") + ":"));
         } else if (isDispenser) {
-            defaultModulesPanel.add(new JLabel("Dispensers:"));
+            defaultModulesPanel.add(new JLabel(textSupplier.get("course_arranger.dispensers") + ":"));
         } else {
-            defaultModulesPanel.add(new JLabel("Other Modules:"));
+            defaultModulesPanel.add(new JLabel(textSupplier.get("course_arranger.other_modules") + ":"));
         }
         Stream.of(ModuleType.values())
               .filter(mt -> isWeapon == mt.isWeapon())
               .filter(mt -> isDispenser == (mt.getStock() > 0 && mt != ModuleType.EXTRA_PROGRAM && mt != ModuleType.LAYERED_ARMOR))
-              .sorted(Comparator.comparing(ModuleType::getModuleName))
+              .sorted(Comparator.comparing(ModuleType::getModuleNameKey))
               .forEach(mt -> {
-                  JCheckBox moduleCheckBox = new JCheckBox(mt.getModuleName(), clientSettings.getDefaultModules().contains(mt.name()));
+                  JCheckBox moduleCheckBox = new JCheckBox(textSupplier.get(mt.getModuleNameKey()), clientSettings.getDefaultModules().contains(mt.name()));
                   defaultModulesPanel.add(moduleCheckBox);
                   moduleCheckBox.addActionListener(actionEvent -> {
                       if (!moduleCheckBox.isSelected()) {
@@ -149,7 +151,7 @@ public class CourseArranger implements GuiHelper {
 
     private JPanel createComputerPlayerChooser(int numberOfComputerPlayers) {
         JPanel panel = new JPanel(new BorderLayout());
-        panel.add(new JLabel("Number of computer players:"), BorderLayout.CENTER);
+        panel.add(new JLabel(textSupplier.get("course_arranger.number_of_computer_players") + ":"), BorderLayout.CENTER);
         for (int i = 0; i <= GLOBAL_MAX_COMPUTER_PLAYERS; i++) {
             computerPlayers.addItem(i);
         }
@@ -162,9 +164,9 @@ public class CourseArranger implements GuiHelper {
         GridBagLayout gbl   = new GridBagLayout();
         JPanel        panel = new JPanel(gbl);
         addComponentToPanel(new JLabel(" "), panel, gbl, 1, 1, 1, GridBagConstraints.WEST);
-        addComponentToPanel(new JLabel(" registered Players:     "), panel, gbl, 1, 2, 1, GridBagConstraints.WEST);
+        addComponentToPanel(new JLabel(" " + textSupplier.get("course_arranger.registered_players") + ":     "), panel, gbl, 1, 2, 1, GridBagConstraints.WEST);
         addComponentToPanel(regPlayers, panel, gbl, 2, 2, 1, GridBagConstraints.EAST);
-        addComponentToPanel(new JLabel(" registered Watchers:    "), panel, gbl, 1, 3, 1, GridBagConstraints.WEST);
+        addComponentToPanel(new JLabel(" " + textSupplier.get("course_arranger.registered_players") + ":     "), panel, gbl, 1, 3, 1, GridBagConstraints.WEST);
         addComponentToPanel(regWatchers, panel, gbl, 2, 3, 1, GridBagConstraints.EAST);
         addComponentToPanel(new JLabel(" "), panel, gbl, 1, 4, 1, GridBagConstraints.WEST);
         return panel;
@@ -173,7 +175,7 @@ public class CourseArranger implements GuiHelper {
     private JPanel createCourseChooser(GameGui game) {
         JPanel courseChooser = new JPanel(new BorderLayout());
         courseList.setEditable(false);
-        CourseInfo item = new CourseInfo("Choose a course!");
+        CourseInfo item = new CourseInfo(textSupplier.get("course_arranger.choose_a_course"));
         courseList.addItem(item);
         for (CourseInfo bi : courseInfos) {
             courseList.addItem(bi);

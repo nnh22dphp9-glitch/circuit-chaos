@@ -71,10 +71,11 @@ public class GameGui extends BaseGui implements GuiHelper {
     public GameGui(@NotNull ResourceLoader resourceLoader,
                    @NotNull ResourcePatternResolver resourcePatternResolver,
                    @NotNull AudioSupplier audioSupplier,
+                   @NotNull TextSupplier textSupplier,
                    @NotNull ClientToServerConnection clientToServerConnection,
                    @NotNull GameAttributes gameAttributes,
                    @NotNull ClientSettings clientSettings) throws IOException {
-        super(resourceLoader, resourcePatternResolver, clientSettings, audioSupplier);
+        super(resourceLoader, resourcePatternResolver, clientSettings, textSupplier, audioSupplier);
 
         this.clientToServerConnection = clientToServerConnection;
         this.gameAttributes = gameAttributes;

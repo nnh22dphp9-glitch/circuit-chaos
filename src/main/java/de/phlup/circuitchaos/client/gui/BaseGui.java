@@ -67,16 +67,17 @@ public abstract class BaseGui {
     public BaseGui(@NotNull ResourceLoader resourceLoader,
                    @NotNull ResourcePatternResolver resourcePatternResolver,
                    @NotNull ClientSettings clientSettings,
+                   @NotNull TextSupplier textSupplier,
                    @Nullable AudioSupplier audioSupplier) throws IOException {
         this.resourceLoader = resourceLoader;
         this.resourcePatternResolver = resourcePatternResolver;
         this.clientSettings = clientSettings;
         this.audioSupplier = audioSupplier;
+        this.textSupplier = textSupplier;
         ClientSettings.Theme theme = determineTheme();
         if (audioSupplier != null) {
             this.audioSupplier.setThemePath(theme.getPath());
         }
-        this.textSupplier = new TextSupplier(resourcePatternResolver, clientSettings.getLanguage());
         this.imageSupplier = new ImageSupplier(theme, resourceLoader, resourcePatternResolver);
         this.helpMenuSupplier = new HelpMenuSupplier(imageSupplier, textSupplier);
         courseJPanel = new CourseJPanel(imageSupplier);

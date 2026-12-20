@@ -121,8 +121,9 @@ public class EditorGui extends BaseGui implements GuiHelper {
     public EditorGui(@NotNull ResourceLoader resourceLoader,
                      @NotNull ResourcePatternResolver resourcePatternResolver,
                      @NotNull ClientSettings clientSettings,
-                     @NotNull CourseLoader courseLoader) throws IOException {
-        super(resourceLoader, resourcePatternResolver, clientSettings, null);
+                     @NotNull CourseLoader courseLoader,
+                     @NotNull TextSupplier textSupplier) throws IOException {
+        super(resourceLoader, resourcePatternResolver, clientSettings, textSupplier, null);
         this.courseLoader = courseLoader;
         currentFileDirectory = new File(clientSettings.getCourseDirectories().stream()
                                                       .filter(s -> s.startsWith("file:")).findFirst()
