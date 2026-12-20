@@ -7,24 +7,15 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum Floortype {
 
-    OPEN_FLOOR("open floor"),
-    ABYSS("abyss"),
-    TRAPDOOR("trapdoor"),
-    PIT_STOP("pit stop"),
-    SWITCH("switch"),
-    GEARS_CW("gears (clockwise)"),
-    GEARS_CCW("gears (counter clockwise)"),
-    CONVEYOR_BELT("conveyor belt"),
-    TURNING_CONVEYOR_BELT_CW_CCW("turning conveyor belt"),
-    TURNING_CONVEYOR_BELT_CW("turning conveyor belt (clockwise)"),
-    TURNING_CONVEYOR_BELT_CCW("turning conveyor belt (counter clockwise)"),
-    EXPRESS_CONVEYOR_BELT("express conveyor belt"),
-    TURNING_EXPRESS_CONVEYOR_BELT_CW_CCW("turning express conveyor belt"),
-    TURNING_EXPRESS_CONVEYOR_BELT_CW("turning express conveyor belt (clockwise)"),
-    TURNING_EXPRESS_CONVEYOR_BELT_CCW("turning express conveyor belt (counter clockwise)"),
+    OPEN_FLOOR,
+    ABYSS,
+    TRAPDOOR,
+    PIT_STOP,
+    SWITCH,
+    GEARS_CW, GEARS_CCW,
+    CONVEYOR_BELT, TURNING_CONVEYOR_BELT_CW, TURNING_CONVEYOR_BELT_CCW, TURNING_CONVEYOR_BELT_CW_CCW,
+    EXPRESS_CONVEYOR_BELT, TURNING_EXPRESS_CONVEYOR_BELT_CW, TURNING_EXPRESS_CONVEYOR_BELT_CCW, TURNING_EXPRESS_CONVEYOR_BELT_CW_CCW,
     ;
-
-    private final String typeName;
 
     public boolean isConveyorBelt() {
         return this == EXPRESS_CONVEYOR_BELT ||
@@ -51,8 +42,5 @@ public enum Floortype {
                 this == TURNING_EXPRESS_CONVEYOR_BELT_CW_CCW;
     }
 
-    public String toString() {
-        return typeName;
-    }
 }
 

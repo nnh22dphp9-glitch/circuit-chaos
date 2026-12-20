@@ -25,6 +25,7 @@ import org.springframework.core.io.ResourceLoader;
 import org.springframework.core.io.support.ResourcePatternResolver;
 
 import javax.swing.AbstractAction;
+import javax.swing.DefaultListCellRenderer;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
@@ -32,6 +33,7 @@ import javax.swing.JComboBox;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JList;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
@@ -40,6 +42,7 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
@@ -77,18 +80,18 @@ public class EditorGui extends BaseGui implements GuiHelper {
     private File currentFileDirectory;
 
     private final JComboBox<Floortype> floortypeBox       = new JComboBox<>();
-    private final JLabel               directionLabel     = new JLabel("Conveyor Belt Direction: ");
+    private final JLabel               directionLabel     = new JLabel();
     private final JButton              directionButton    = new JButton();
-    private final JLabel               pusherLabel        = new JLabel("Pusher: ");
+    private final JLabel               pusherLabel        = new JLabel();
     private final JButton              pusherButton       = new JButton();
-    private final JLabel               switchLabel        = new JLabel("Switch target:");
+    private final JLabel               switchLabel        = new JLabel();
     private final JTextField           switchTargetX      = new JTextField(4);
     private final JTextField           switchTargetY      = new JTextField(4);
-    private final JLabel               activeInPhaseLabel = new JLabel("Trapdoor, Repulsor and Pusher phases: ");
+    private final JLabel               activeInPhaseLabel = new JLabel();
     private final JCheckBox[]          activeInPhase      = new JCheckBox[]{new JCheckBox(), new JCheckBox(), new JCheckBox(), new JCheckBox(), new JCheckBox()};
-    private final JLabel               waterLabel         = new JLabel("Water: ");
+    private final JLabel               waterLabel         = new JLabel();
     private final JCheckBox            waterBox           = new JCheckBox();
-    private final JLabel               wallsLabel         = new JLabel("Walls: ");
+    private final JLabel               wallsLabel         = new JLabel();
     private final JComboBox<WallType>  wallNorth          = new JComboBox<>();
     private final JComboBox<WallType>  wallEast           = new JComboBox<>();
     private final JComboBox<WallType>  wallSouth          = new JComboBox<>();
@@ -96,16 +99,16 @@ public class EditorGui extends BaseGui implements GuiHelper {
     private final JButton              levelMinus         = new JButton(" - ");
     private final JLabel               levelLabel         = new JLabel(" 0 ");
     private final JButton              levelPlus          = new JButton(" + ");
-    private final JLabel               beamLabel          = new JLabel("Beams: ");
+    private final JLabel               beamLabel          = new JLabel();
     private final JComboBox<String>    beamChooserNorth   = new JComboBox<>();
     private final JComboBox<String>    beamChooserEast    = new JComboBox<>();
     private final JComboBox<String>    beamChooserSouth   = new JComboBox<>();
     private final JComboBox<String>    beamChooserWest    = new JComboBox<>();
-    private final JLabel               objectLabel        = new JLabel("Object: ");
+    private final JLabel               objectLabel        = new JLabel();
     private final JComboBox<String>    objectBox          = new JComboBox<>();
     private final JTextField           portalTargetX      = new JTextField(4);
     private final JTextField           portalTargetY      = new JTextField(4);
-    private final JButton              checkpointButton   = new JButton("Add");
+    private final JButton              checkpointButton   = new JButton();
     @Getter
     private final JCheckBox            copyCheckbox       = new JCheckBox();
 
@@ -211,6 +214,17 @@ public class EditorGui extends BaseGui implements GuiHelper {
         addComponentToPanel(new JLabel(imageSupplier.getImageIconPlain(GFX_LOGO_SMALL)), courseEditorPanel, layout, 0, y++, 2, GridBagConstraints.CENTER);
         addComponentToPanel(new JLabel(" "), courseEditorPanel, layout, 0, y++, 2, GridBagConstraints.WEST);
 
+        floortypeBox.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
+                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+                if (value instanceof Floortype selectedFloortype) {
+                    String key = "floortype." + selectedFloortype.name().toLowerCase(Locale.ROOT);
+                    setText(textSupplier.get(key));
+                }
+                return this;
+            }
+        });
         for (Floortype ft : Floortype.values()) {
             floortypeBox.addItem(ft);
         }
@@ -218,6 +232,7 @@ public class EditorGui extends BaseGui implements GuiHelper {
         floortypeBox.addActionListener(floorChangedActionEvent);
         addComponentToPanel(floortypeBox, courseEditorPanel, layout, 0, y++, 2, GridBagConstraints.EAST);
 
+        wallsLabel.setText(textSupplier.get("editor.walls") + ": ");
         addComponentToPanel(wallsLabel, courseEditorPanel, layout, 0, y, 1, GridBagConstraints.WEST);
         JPanel borderPanel = new JPanel(new BorderLayout());
         JPanel flowPanel   = new JPanel(new FlowLayout());
@@ -248,6 +263,7 @@ public class EditorGui extends BaseGui implements GuiHelper {
         wallSouth.addActionListener(floorChangedActionEvent);
         wallWest.addActionListener(floorChangedActionEvent);
 
+        directionLabel.setText(textSupplier.get("editor.conveyor_belt_direction") + ": ");
         directionLabel.setEnabled(false);
         addComponentToPanel(directionLabel, courseEditorPanel, layout, 0, y, 1, GridBagConstraints.WEST);
         directionButton.setIcon(imageSupplier.getImageIconPlain(Direction.NORTH));
@@ -266,6 +282,7 @@ public class EditorGui extends BaseGui implements GuiHelper {
         directionButton.setEnabled(false);
         addComponentToPanel(directionButton, courseEditorPanel, layout, 1, y++, 1, GridBagConstraints.WEST);
 
+        pusherLabel.setText(textSupplier.get("editor.pusher") + ": ");
         addComponentToPanel(pusherLabel, courseEditorPanel, layout, 0, y, 1, GridBagConstraints.WEST);
         pusherButton.setIcon(imageSupplier.getImageIconPlain(GFX_NO_ACTION));
         pusherButton.setMinimumSize(new Dimension(60, 60));
@@ -289,6 +306,7 @@ public class EditorGui extends BaseGui implements GuiHelper {
         switchTargetY.addActionListener(floorChangedActionEvent);
         switchTargetY.addFocusListener(floorChangedFocusEvent);
         switchLabel.setEnabled(false);
+        switchLabel.setText(textSupplier.get("editor.switch_target") + ":");
         addComponentToPanel(switchLabel, courseEditorPanel, layout, 0, y, 1, GridBagConstraints.WEST);
         addComponentToPanel(flowPanel, courseEditorPanel, layout, 1, y++, 1, GridBagConstraints.WEST);
 
@@ -300,10 +318,12 @@ public class EditorGui extends BaseGui implements GuiHelper {
             flowPanel.add(activeInPhase[i]);
         }
         activeInPhaseLabel.setEnabled(false);
+        activeInPhaseLabel.setText(textSupplier.get("editor.active_in_phase") + ": ");
         addComponentToPanel(activeInPhaseLabel, courseEditorPanel, layout, 0, y, 1, GridBagConstraints.WEST);
         addComponentToPanel(flowPanel, courseEditorPanel, layout, 1, y++, 1, GridBagConstraints.WEST);
 
         waterLabel.setEnabled(true);
+        waterLabel.setText(textSupplier.get("editor.water") + ": ");
         addComponentToPanel(waterLabel, courseEditorPanel, layout, 0, y, 1, GridBagConstraints.WEST);
         waterBox.addActionListener(new AbstractAction() {
             @Override
@@ -336,6 +356,7 @@ public class EditorGui extends BaseGui implements GuiHelper {
         });
         addComponentToPanel(flowPanel, courseEditorPanel, layout, 1, y++, 1, GridBagConstraints.WEST);
 
+        beamLabel.setText(textSupplier.get("editor.beams") + ": ");
         addComponentToPanel(beamLabel, courseEditorPanel, layout, 0, y, 1, GridBagConstraints.WEST);
         borderPanel = new JPanel(new BorderLayout());
         flowPanel = new JPanel(new FlowLayout());
@@ -348,42 +369,45 @@ public class EditorGui extends BaseGui implements GuiHelper {
         borderPanel.add(beamChooserWest, BorderLayout.WEST);
         borderPanel.add(new JLabel(" "), BorderLayout.CENTER);
         addComponentToPanel(borderPanel, courseEditorPanel, layout, 1, y++, 1, GridBagConstraints.CENTER);
-        beamChooserNorth.addItem("None");
-        beamChooserNorth.addItem("1 Laser Beam");
-        beamChooserNorth.addItem("2 Laser Beams");
-        beamChooserNorth.addItem("3 Laser Beams");
-        beamChooserNorth.addItem("Pressure Beam");
-        beamChooserNorth.addItem("Tractor Beam");
+        beamChooserNorth.addItem(textSupplier.get("editor.beams.none"));
+        beamChooserNorth.addItem(textSupplier.get("editor.beams.one"));
+        beamChooserNorth.addItem(textSupplier.get("editor.beams.two"));
+        beamChooserNorth.addItem(textSupplier.get("editor.beams.three"));
+        beamChooserNorth.addItem(textSupplier.get("editor.beams.pressure"));
+        beamChooserNorth.addItem(textSupplier.get("editor.beams.tractor"));
         beamChooserNorth.addActionListener(floorChangedActionEvent);
         beamChooserNorth.setEnabled(false);
-        beamChooserEast.addItem("None");
-        beamChooserEast.addItem("1 Laser Beam");
-        beamChooserEast.addItem("2 Laser Beams");
-        beamChooserEast.addItem("3 Laser Beams");
-        beamChooserEast.addItem("Pressure Beam");
-        beamChooserEast.addItem("Tractor Beam");
+        beamChooserEast.addItem(textSupplier.get("editor.beams.none"));
+        beamChooserEast.addItem(textSupplier.get("editor.beams.one"));
+        beamChooserEast.addItem(textSupplier.get("editor.beams.two"));
+        beamChooserEast.addItem(textSupplier.get("editor.beams.three"));
+        beamChooserEast.addItem(textSupplier.get("editor.beams.pressure"));
+        beamChooserEast.addItem(textSupplier.get("editor.beams.tractor"));
         beamChooserEast.addActionListener(floorChangedActionEvent);
         beamChooserEast.setEnabled(false);
-        beamChooserSouth.addItem("None");
-        beamChooserSouth.addItem("1 Laser Beam");
-        beamChooserSouth.addItem("2 Laser Beams");
-        beamChooserSouth.addItem("3 Laser Beams");
-        beamChooserSouth.addItem("Pressure Beam");
-        beamChooserSouth.addItem("Tractor Beam");
+        beamChooserSouth.addItem(textSupplier.get("editor.beams.none"));
+        beamChooserSouth.addItem(textSupplier.get("editor.beams.one"));
+        beamChooserSouth.addItem(textSupplier.get("editor.beams.two"));
+        beamChooserSouth.addItem(textSupplier.get("editor.beams.three"));
+        beamChooserSouth.addItem(textSupplier.get("editor.beams.pressure"));
+        beamChooserSouth.addItem(textSupplier.get("editor.beams.tractor"));
         beamChooserSouth.addActionListener(floorChangedActionEvent);
         beamChooserSouth.setEnabled(false);
-        beamChooserWest.addItem("None");
-        beamChooserWest.addItem("1 Laser Beam");
-        beamChooserWest.addItem("2 Laser Beams");
-        beamChooserWest.addItem("3 Laser Beams");
-        beamChooserWest.addItem("Pressure Beam");
-        beamChooserWest.addItem("Tractor Beam");
+        beamChooserWest.addItem(textSupplier.get("editor.beams.none"));
+        beamChooserWest.addItem(textSupplier.get("editor.beams.one"));
+        beamChooserWest.addItem(textSupplier.get("editor.beams.two"));
+        beamChooserWest.addItem(textSupplier.get("editor.beams.three"));
+        beamChooserWest.addItem(textSupplier.get("editor.beams.pressure"));
+        beamChooserWest.addItem(textSupplier.get("editor.beams.tractor"));
         beamChooserWest.addActionListener(floorChangedActionEvent);
         beamChooserWest.setEnabled(false);
 
-        objectBox.addItem("None");
+        objectLabel.setText(textSupplier.get("editor.object") + ": ");
+        objectLabel.setEnabled(true);
+        addComponentToPanel(objectLabel, courseEditorPanel, layout, 0, y, 1, GridBagConstraints.WEST);
+        objectBox.addItem(textSupplier.get("editor.object.none"));
         for (ObjectType ot : ObjectType.values()) {
-            objectBox.addItem(ot.getName());
+            objectBox.addItem(textSupplier.get("object." + ot.name().toLowerCase(Locale.ROOT)));
         }
         portalTargetX.setText("0");
         portalTargetY.setText("0");
@@ -393,7 +417,6 @@ public class EditorGui extends BaseGui implements GuiHelper {
         flowPanel.add(portalTargetX);
         flowPanel.add(new JLabel(" "));
         flowPanel.add(portalTargetY);
-        objectLabel.setEnabled(true);
         objectBox.setEnabled(true);
         objectBox.addActionListener(floorChangedActionEvent);
         portalTargetX.setEnabled(false);
@@ -402,7 +425,6 @@ public class EditorGui extends BaseGui implements GuiHelper {
         portalTargetY.setEnabled(false);
         portalTargetY.addActionListener(floorChangedActionEvent);
         portalTargetY.addFocusListener(floorChangedFocusEvent);
-        addComponentToPanel(objectLabel, courseEditorPanel, layout, 0, y, 1, GridBagConstraints.WEST);
         addComponentToPanel(flowPanel, courseEditorPanel, layout, 1, y++, 1, GridBagConstraints.WEST);
 
         checkpointButton.addActionListener(new AbstractAction() {
@@ -412,22 +434,23 @@ public class EditorGui extends BaseGui implements GuiHelper {
                 if (checkpoint != null) {
                     course.getCheckpoints().remove(checkpoint);
                     adjustCheckpointNumbers();
-                    checkpointButton.setText("Add");
+                    checkpointButton.setText(textSupplier.get("editor.checkpoint.add"));
                 } else {
                     Floortype floortype = selectedFloor.getFloortype();
                     if (floortype != ABYSS) {
                         course.getCheckpoints().add(new Checkpoint(selectedFloor.getPosition(), Integer.MAX_VALUE));
                         adjustCheckpointNumbers();
-                        checkpointButton.setText("Remove");
+                        checkpointButton.setText(textSupplier.get("editor.checkpoint.remove"));
                     }
                 }
                 redrawAll();
             }
         });
-        addComponentToPanel(new JLabel("Start / Checkpoint / Finish: "), courseEditorPanel, layout, 0, y, 1, GridBagConstraints.WEST);
+        addComponentToPanel(new JLabel(textSupplier.get("editor.checkpoint.title") + ": "), courseEditorPanel, layout, 0, y, 1, GridBagConstraints.WEST);
+        checkpointButton.setText(textSupplier.get("editor.checkpoint.add"));
         addComponentToPanel(checkpointButton, courseEditorPanel, layout, 1, y++, 1, GridBagConstraints.WEST);
         addComponentToPanel(new JLabel(" "), courseEditorPanel, layout, 0, y++, 2, GridBagConstraints.CENTER);
-        addComponentToPanel(new JLabel("Copy"), courseEditorPanel, layout, 0, y, 1, GridBagConstraints.WEST);
+        addComponentToPanel(new JLabel(textSupplier.get("editor.copy")), courseEditorPanel, layout, 0, y, 1, GridBagConstraints.WEST);
         addComponentToPanel(copyCheckbox, courseEditorPanel, layout, 1, y, 1, GridBagConstraints.WEST);
         updatingFields = false;
         return courseEditorPanel;
@@ -435,12 +458,12 @@ public class EditorGui extends BaseGui implements GuiHelper {
 
     private void addMenuBar(JFrame frame) {
         JMenuBar menuBar    = new JMenuBar();
-        JMenu    editorMenu = new JMenu("Editor");
+        JMenu    editorMenu = new JMenu(textSupplier.get("menu.editor"));
         menuBar.add(editorMenu);
-        JMenuItem loadMenuItem = new JMenuItem("Load...");
+        JMenuItem loadMenuItem = new JMenuItem(textSupplier.get("menu.editor.load"));
         loadMenuItem.addActionListener(e -> loadCourse());
         editorMenu.add(loadMenuItem);
-        JMenuItem saveMenuItem = new JMenuItem("Save...");
+        JMenuItem saveMenuItem = new JMenuItem(textSupplier.get("menu.editor.save"));
         saveMenuItem.addActionListener(e -> saveCourse());
         editorMenu.add(saveMenuItem);
         editorMenu.addSeparator();
@@ -624,7 +647,7 @@ public class EditorGui extends BaseGui implements GuiHelper {
         } else {
             CourseObject courseObject = courseObjectOptional.get();
             ObjectType   objectType   = courseObject.getType();
-            objectBox.setSelectedItem(objectType.getName());
+            objectBox.setSelectedItem(textSupplier.get("object." + objectType.name().toLowerCase(Locale.ROOT)));
             if (objectType.isPortal()) {
                 portalTargetX.setText("" + courseObject.getTargetPosition().x());
                 portalTargetX.setEnabled(true);
@@ -641,7 +664,7 @@ public class EditorGui extends BaseGui implements GuiHelper {
         objectBox.setEnabled(newFloortype != ABYSS);
 
         boolean checkpointExists = course.getCheckpoints().stream().anyMatch(cp -> selectedFloor.getPosition().equals(cp.getPosition()));
-        checkpointButton.setText(checkpointExists ? "Remove" : "Add");
+        checkpointButton.setText(textSupplier.get("editor.checkpoint." + (checkpointExists ? "remove" : "add")));
         checkpointButton.setEnabled(newFloortype != ABYSS);
         updatingFields = false;
     }
@@ -890,14 +913,14 @@ public class EditorGui extends BaseGui implements GuiHelper {
                 portalTargetX.setEnabled(false);
                 portalTargetY.setEnabled(false);
             } else {
-                if (courseObjectOptional.isPresent() && !selectedItem.equals(courseObjectOptional.get().getType().getName())) {
+                if (courseObjectOptional.isPresent() && !selectedItem.equals(textSupplier.get("object." + courseObjectOptional.get().getType().name().toLowerCase(Locale.ROOT)))) {
                     course.getObjects().remove(courseObjectOptional.get());
                     portalTargetX.setEnabled(false);
                     portalTargetY.setEnabled(false);
                 }
                 if (CourseHandler.getObjects(course, selectedPosition).isEmpty()) {
                     ObjectType selectedType = Arrays.stream(ObjectType.values())
-                                                    .filter(co -> selectedItem.equals(co.getName()))
+                                                    .filter(co -> selectedItem.equals(textSupplier.get("object." + co.name().toLowerCase(Locale.ROOT))))
                                                     .findFirst().orElseThrow();
                     switch (selectedType) {
                         case OIL -> CourseHandler.createOil(course, selectedPosition).setActive(true);

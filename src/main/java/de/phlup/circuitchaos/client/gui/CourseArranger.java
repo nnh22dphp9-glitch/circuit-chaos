@@ -129,7 +129,7 @@ public class CourseArranger implements GuiHelper {
               .filter(mt -> isDispenser == (mt.getStock() > 0 && mt != ModuleType.EXTRA_PROGRAM && mt != ModuleType.LAYERED_ARMOR))
               .sorted(Comparator.comparing(ModuleType::name))
               .forEach(mt -> {
-                  JCheckBox moduleCheckBox = new JCheckBox(textSupplier.get("module_name." + mt.name().toLowerCase(Locale.ROOT)), clientSettings.getDefaultModules().contains(mt.name()));
+                  JCheckBox moduleCheckBox = new JCheckBox(textSupplier.get("module." + mt.name().toLowerCase(Locale.ROOT)), clientSettings.getDefaultModules().contains(mt.name()));
                   defaultModulesPanel.add(moduleCheckBox);
                   moduleCheckBox.addActionListener(actionEvent -> {
                       if (!moduleCheckBox.isSelected()) {
@@ -150,7 +150,7 @@ public class CourseArranger implements GuiHelper {
             public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
                 super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
                 if (value instanceof Goal selectedGoal) {
-                    String key = "course_arranger.goal." + selectedGoal.name().toLowerCase(Locale.ROOT);
+                    String key = "goal." + selectedGoal.name().toLowerCase(Locale.ROOT);
                     setText(textSupplier.get(key));
                 }
                 return this;

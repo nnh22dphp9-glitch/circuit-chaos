@@ -80,7 +80,7 @@ public abstract class BaseGui {
         }
         this.imageSupplier = new ImageSupplier(theme, resourceLoader, resourcePatternResolver);
         this.helpMenuSupplier = new HelpMenuSupplier(imageSupplier, textSupplier);
-        courseJPanel = new CourseJPanel(imageSupplier);
+        courseJPanel = new CourseJPanel(imageSupplier, textSupplier);
         this.zoomFactor = clientSettings.getDefaultZoom();
 
         PropertyChangeListener languageChangeListener = evt -> refreshLanguage();

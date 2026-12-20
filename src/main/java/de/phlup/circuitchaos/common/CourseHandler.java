@@ -1,5 +1,6 @@
 package de.phlup.circuitchaos.common;
 
+import de.phlup.circuitchaos.client.gui.TextSupplier;
 import de.phlup.circuitchaos.common.enums.Direction;
 import de.phlup.circuitchaos.common.enums.Floortype;
 import de.phlup.circuitchaos.common.enums.ObjectType;
@@ -261,7 +262,7 @@ public class CourseHandler {
 
     public static CourseObject createCircuitChaosObject(Course course, ObjectType objectType, Position position) {
         CourseObject co = new CourseObject();
-        co.setName(objectType.getName());
+        co.setName("object." + objectType.name());
         co.setType(objectType);
         co.setPosition(position);
         co.setLevel(getFloor(course, position).getLevel());
@@ -272,7 +273,7 @@ public class CourseHandler {
 
     public static CourseObject createGlue(Course course, Position position) {
         CourseObject glue = new CourseObject();
-        glue.setName(ObjectType.GLUE.getName());
+        glue.setName("object." + ObjectType.GLUE.name());
         glue.setType(ObjectType.GLUE);
         glue.setPosition(position);
         glue.setLevel(getFloor(course, position).getLevel());
@@ -287,7 +288,7 @@ public class CourseHandler {
 
     public static CourseObject createOil(Course course, Position position) {
         CourseObject oil = new CourseObject();
-        oil.setName(ObjectType.OIL.getName());
+        oil.setName("object." + ObjectType.OIL.name());
         oil.setType(ObjectType.OIL);
         oil.setPosition(position);
         oil.setLevel(getFloor(course, position).getLevel());
