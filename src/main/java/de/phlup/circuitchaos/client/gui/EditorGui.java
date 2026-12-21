@@ -130,7 +130,7 @@ public class EditorGui extends BaseGui implements GuiHelper {
                                                       .filter(s -> s.startsWith("file:")).findFirst()
                                                       .orElse("file:.").substring(5));
         state = CourseState.EDITOR;
-        editorFrame = new JFrame("Circuit Chaos - Course Editor");
+        editorFrame = new JFrame(textSupplier.get("window.title.editor"));
         log.info("Initialised currentFileDirectory with {}", currentFileDirectory);
     }
 
@@ -146,7 +146,7 @@ public class EditorGui extends BaseGui implements GuiHelper {
             }
         });
         addMenuBar(mainFrame);
-        configureMainFrame("Circuit Chaos - Course Editor");
+        configureMainFrame(textSupplier.get("window.title.editor"));
         openEditorFrame();
         adjustSelectionToFloor();
     }
