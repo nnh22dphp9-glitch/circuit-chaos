@@ -42,6 +42,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 
 import static de.phlup.circuitchaos.client.gui.PictureConstants.GFX_EXPLOSION;
@@ -75,6 +76,7 @@ public class ProgramRobotGui implements GuiHelper {
 
     private final Robot             robot;
     private final ImageSupplier     imageSupplier;
+    private final TextSupplier      textSupplier;
     private final ConstraintChecker constraintChecker = new ConstraintChecker();
 
     private int       potentialProgrammeCount;
@@ -89,12 +91,14 @@ public class ProgramRobotGui implements GuiHelper {
     }
 
 
-    public ProgramRobotGui(GameAttributes gameAttributes, String answerUrl, NetworkRequest request) {
+    public ProgramRobotGui(GameAttributes gameAttributes, String answerUrl, NetworkRequest request, TextSupplier textSupplier) {
         this.answerUrl = answerUrl;
         this.request = request;
         this.gameAttributes = gameAttributes;
+        this.textSupplier = textSupplier;
         response.setFilled(true);
-        mainFrame = new JFrame("Circuit Chaos - %s - %s - Program".formatted(gameAttributes.getRegistration().getGameName(), request.getMyRobot().getName()));
+        mainFrame = new JFrame(textSupplier.get("window.title") + " - " + gameAttributes.getRegistration().getGameName()
+                + " - " + textSupplier.get("window.title.program").formatted(request.getMyRobot().getName()));
         mainFrame.setVisible(false);
         JFrame courseFrame = gameAttributes.getGameGui().getMainFrame();
         mainFrame.setLocationRelativeTo(courseFrame);
@@ -178,7 +182,7 @@ public class ProgramRobotGui implements GuiHelper {
     private void fillModulePanel(JPanel panel) {
         for (Module module : robot.getModules()) {
             JLabel p = new JLabel(imageSupplier.getImageIcon(module.getType(), 1));
-            p.setToolTipText(module.getType().name()); // TODO textSupplier
+            p.setToolTipText(textSupplier.get("module." + module.getType().name().toLowerCase(Locale.ROOT)));
             panel.add(p);
         }
     }
@@ -191,7 +195,7 @@ public class ProgramRobotGui implements GuiHelper {
     private void fillProgramPanel(JPanel panel, GridBagLayout layout) {
         int y = 1;
         if (robot.isMayChooseDirection()) {
-            addComponentToPanel(new JLabel("Starting Direction: "), panel, layout, 1, y, 1, GridBagConstraints.EAST);
+            addComponentToPanel(new JLabel( textSupplier.get("program.starting_direction") + ": "), panel, layout, 1, y, 1, GridBagConstraints.EAST);
             robot.setDirection(Direction.NORTH);
             robot.setPrevDirection(robot.getDirection());
             JButton directionButton = new JButton(imageSupplier.getImageIconPlain(Direction.NORTH));
@@ -226,7 +230,7 @@ public class ProgramRobotGui implements GuiHelper {
         }
 
         y++;
-        addComponentToPanel(new JLabel("Power Down: "), panel, layout, 1, y, 1, GridBagConstraints.EAST);
+        addComponentToPanel(new JLabel(textSupplier.get("program.power_down") + ": "), panel, layout, 1, y, 1, GridBagConstraints.EAST);
         powerdown.setSelected(robot.getDamage() > 7);
         addComponentToPanel(powerdown, panel, layout, 9, y, 1, GridBagConstraints.CENTER);
 
@@ -237,7 +241,7 @@ public class ProgramRobotGui implements GuiHelper {
             }
         } else if (weapons.size() > 1) {
             y++;
-            addComponentToPanel(new JLabel("Weapon: "), panel, layout, 1, y, 1, GridBagConstraints.EAST);
+            addComponentToPanel(new JLabel(textSupplier.get("program.weapon") + ": "), panel, layout, 1, y, 1, GridBagConstraints.EAST);
             for (int phaseCounter = 0; phaseCounter < 5; phaseCounter++) {
                 addComponentToPanel(weaponButton[phaseCounter], panel, layout, 3 + phaseCounter, y, 1, GridBagConstraints.CENTER);
                 Iterator<Module> iterator    = weapons.iterator();
@@ -254,7 +258,7 @@ public class ProgramRobotGui implements GuiHelper {
 
         if (robot.hasModule(ModuleType.BRAKES)) {
             y++;
-            addComponentToPanel(new JLabel("Brakes: "), panel, layout, 1, y, 1, GridBagConstraints.EAST);
+            addComponentToPanel(new JLabel(textSupplier.get("module.brakes") + ": "), panel, layout, 1, y, 1, GridBagConstraints.EAST);
             for (int phaseCounter = 0; phaseCounter < 5; phaseCounter++) {
                 addComponentToPanel(brakesPhase[phaseCounter], panel, layout, 3 + phaseCounter, y, 1, GridBagConstraints.CENTER);
             }
@@ -262,7 +266,7 @@ public class ProgramRobotGui implements GuiHelper {
 
         if (robot.hasModule(ModuleType.BRIDGE_PROJECTOR)) {
             y++;
-            addComponentToPanel(new JLabel("Bridge Projector: "), panel, layout, 1, y, 1, GridBagConstraints.EAST);
+            addComponentToPanel(new JLabel(textSupplier.get("module.bridge_projector") + ": "), panel, layout, 1, y, 1, GridBagConstraints.EAST);
             for (int phaseCounter = 0; phaseCounter < 5; phaseCounter++) {
                 addComponentToPanel(bridgePhase[phaseCounter], panel, layout, 3 + phaseCounter, y, 1, GridBagConstraints.CENTER);
             }
@@ -270,7 +274,7 @@ public class ProgramRobotGui implements GuiHelper {
 
         if (robot.hasModule(ModuleType.GLUE_DISPENSER)) {
             y++;
-            addComponentToPanel(new JLabel("Glue Dispenser: "), panel, layout, 1, y, 1, GridBagConstraints.EAST);
+            addComponentToPanel(new JLabel(textSupplier.get("module.glue_dispenser") + ": "), panel, layout, 1, y, 1, GridBagConstraints.EAST);
             for (int phaseCounter = 0; phaseCounter < 5; phaseCounter++) {
                 addComponentToPanel(gluePhase[phaseCounter], panel, layout, 3 + phaseCounter, y, 1, GridBagConstraints.CENTER);
             }
@@ -278,7 +282,7 @@ public class ProgramRobotGui implements GuiHelper {
 
         if (robot.hasModule(ModuleType.GYROSCOPIC_STABILIZER)) {
             y++;
-            addComponentToPanel(new JLabel("Gyroscopic Stabilizer: "), panel, layout, 1, y, 1, GridBagConstraints.EAST);
+            addComponentToPanel(new JLabel(textSupplier.get("module.gyroscopic_stabilizer") + ": "), panel, layout, 1, y, 1, GridBagConstraints.EAST);
             for (int phaseCounter = 0; phaseCounter < 5; phaseCounter++) {
                 addComponentToPanel(gyroscope[phaseCounter], panel, layout, 3 + phaseCounter, y, 1, GridBagConstraints.CENTER);
             }
@@ -286,7 +290,7 @@ public class ProgramRobotGui implements GuiHelper {
 
         if (robot.hasModule(ModuleType.HOVERCRAFT)) {
             y++;
-            addComponentToPanel(new JLabel("Hovercraft: "), panel, layout, 1, y, 1, GridBagConstraints.EAST);
+            addComponentToPanel(new JLabel(textSupplier.get("module.hovercraft") + ": "), panel, layout, 1, y, 1, GridBagConstraints.EAST);
             for (int phaseCounter = 0; phaseCounter < 5; phaseCounter++) {
                 addComponentToPanel(hovercraftPhase[phaseCounter], panel, layout, 3 + phaseCounter, y, 1, GridBagConstraints.CENTER);
             }
@@ -294,23 +298,15 @@ public class ProgramRobotGui implements GuiHelper {
 
         if (robot.hasModule(ModuleType.MECHANICAL_ARM)) {
             y++;
-            addComponentToPanel(new JLabel("Mechanical Arm: "), panel, layout, 1, y, 1, GridBagConstraints.EAST);
+            addComponentToPanel(new JLabel(textSupplier.get("module.mechanical_arm") + ": "), panel, layout, 1, y, 1, GridBagConstraints.EAST);
             for (int phaseCounter = 0; phaseCounter < 5; phaseCounter++) {
                 addComponentToPanel(mechanicalArm[phaseCounter], panel, layout, 3 + phaseCounter, y, 1, GridBagConstraints.CENTER);
             }
         }
 
-        if (robot.hasModule(ModuleType.MINE_LAYER)) {
-            y++;
-            addComponentToPanel(new JLabel("Mine Layer: "), panel, layout, 1, y, 1, GridBagConstraints.EAST);
-            for (int phaseCounter = 0; phaseCounter < 5; phaseCounter++) {
-                addComponentToPanel(minePhase[phaseCounter], panel, layout, 3 + phaseCounter, y, 1, GridBagConstraints.CENTER);
-            }
-        }
-
         if (robot.hasModule(ModuleType.MOBILE_TELEPORTER)) {
             y++;
-            addComponentToPanel(new JLabel("Mobile Teleporter: "), panel, layout, 1, y, 1, GridBagConstraints.EAST);
+            addComponentToPanel(new JLabel(textSupplier.get("module.mobile_teleporter") + ": "), panel, layout, 1, y, 1, GridBagConstraints.EAST);
             for (int phaseCounter = 0; phaseCounter < 5; phaseCounter++) {
                 addComponentToPanel(teleporterPhase[phaseCounter], panel, layout, 3 + phaseCounter, y, 1, GridBagConstraints.CENTER);
             }
@@ -318,15 +314,23 @@ public class ProgramRobotGui implements GuiHelper {
 
         if (robot.hasModule(ModuleType.OIL_DISPENSER)) {
             y++;
-            addComponentToPanel(new JLabel("Oil Dispenser: "), panel, layout, 1, y, 1, GridBagConstraints.EAST);
+            addComponentToPanel(new JLabel(textSupplier.get("module.oil_dispenser") + ": "), panel, layout, 1, y, 1, GridBagConstraints.EAST);
             for (int phaseCounter = 0; phaseCounter < 5; phaseCounter++) {
                 addComponentToPanel(oilPhase[phaseCounter], panel, layout, 3 + phaseCounter, y, 1, GridBagConstraints.CENTER);
             }
         }
 
+        if (robot.hasModule(ModuleType.MINE_LAYER)) {
+            y++;
+            addComponentToPanel(new JLabel(textSupplier.get("module.mine_layer") + ": "), panel, layout, 1, y, 1, GridBagConstraints.EAST);
+            for (int phaseCounter = 0; phaseCounter < 5; phaseCounter++) {
+                addComponentToPanel(minePhase[phaseCounter], panel, layout, 3 + phaseCounter, y, 1, GridBagConstraints.CENTER);
+            }
+        }
+
         if (robot.hasModule(ModuleType.PROXIMITY_MINE_LAYER)) {
             y++;
-            addComponentToPanel(new JLabel("Proximity Mine: "), panel, layout, 1, y, 1, GridBagConstraints.EAST);
+            addComponentToPanel(new JLabel(textSupplier.get("module.proximity_mine") + ": "), panel, layout, 1, y, 1, GridBagConstraints.EAST);
             for (int phaseCounter = 0; phaseCounter < 5; phaseCounter++) {
                 addComponentToPanel(proxyPhase[phaseCounter], panel, layout, 3 + phaseCounter, y, 1, GridBagConstraints.CENTER);
             }
@@ -339,7 +343,7 @@ public class ProgramRobotGui implements GuiHelper {
         if (shield != null) {
             y++;
             shield.setShieldDirection(new Direction[]{Direction.NORTH, Direction.NORTH, Direction.NORTH, Direction.NORTH, Direction.NORTH});
-            addComponentToPanel(new JLabel("Shield Direction: "), panel, layout, 1, y, 1, GridBagConstraints.EAST);
+            addComponentToPanel(new JLabel(textSupplier.get("module.shield") + ": "), panel, layout, 1, y, 1, GridBagConstraints.EAST);
             for (int phase = 0; phase < 5; phase++) {
                 JButton directionButton = new JButton(imageSupplier.getImageIconPlain(PictureConstants.GFX_MOVE_NORTH_ARROW));
                 directionButton.setMinimumSize(new Dimension(60, 60));
@@ -373,7 +377,7 @@ public class ProgramRobotGui implements GuiHelper {
             programmePanel[cnt] = new JPanel(new BorderLayout());
             if (robot.getBlocked()[cnt]) {
                 Programme programme = robot.getProgram()[cnt];
-                programIds[cnt].setText("BLOCKED");
+                programIds[cnt].setText(textSupplier.get("program.blocked"));
                 programmePanel[cnt].add(new JLabel(imageSupplier.getImageIcon(programme, true, true)));
             } else {
                 programmePanel[cnt].add(programIds[cnt]);

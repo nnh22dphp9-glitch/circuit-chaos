@@ -240,7 +240,7 @@ public class GameGui extends BaseGui implements GuiHelper {
         if (lastRevealFrame != null) {
             lastRevealFrame.setVisible(false);
         }
-        new ProgramRobotGui(gameAttributes, answerUrl, request).apply();
+        new ProgramRobotGui(gameAttributes, answerUrl, request, textSupplier).apply();
     }
 
     public void revealProgramme(RevealProgrammeResponse revealProgrammeResponse) {
