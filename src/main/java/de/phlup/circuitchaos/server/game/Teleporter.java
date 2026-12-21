@@ -40,8 +40,8 @@ public class Teleporter {
                     case WEST -> new Position(ce.getPosition().x() - movement, ce.getPosition().y());
                 });
                 if (CourseHandler.getObjectsAndRobots(game.getCourse(), targetFloor.getPosition()).isEmpty()) {
-                    game.setPosition(ce, targetFloor.getPosition().x(), targetFloor.getPosition().y(), Step.ROBOTS_AND_OBJECTS_MOVE, phase, null, false);
-                    game.notifyCourseMayHaveChanged(Step.ROBOTS_AND_OBJECTS_MOVE, phase, "%s was teleported".formatted(ce.getName()), null);
+                    game.setPosition(ce, targetFloor.getPosition().x(), targetFloor.getPosition().y(), Step.ROBOTS_MOVE, phase, null, false);
+                    game.notifyCourseMayHaveChanged(Step.ROBOTS_MOVE, phase, "%s was teleported".formatted(ce.getName()), null);
                     hasBeenTeleported = true;
                     break;
                 }

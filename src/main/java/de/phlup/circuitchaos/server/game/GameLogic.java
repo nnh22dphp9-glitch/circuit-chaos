@@ -57,16 +57,16 @@ public class GameLogic {
             robot.getModule(RAMMING_ARMOR).getActiveInPhase()[phase] = true;
         }
         if (movement > 0) {
-            moveInit(robot, robot.getDirection(), movement, movement, ROBOTS_AND_OBJECTS_MOVE, phase, true, true, robot.getId());
+            moveInit(robot, robot.getDirection(), movement, movement, ROBOTS_MOVE, phase, true, true, robot.getId());
         } else if (movement < 0) {
-            moveInit(robot, SOUTH.add(robot.getDirection()), movement, -movement, ROBOTS_AND_OBJECTS_MOVE, phase, true, true, robot.getId());
+            moveInit(robot, SOUTH.add(robot.getDirection()), movement, -movement, ROBOTS_MOVE, phase, true, true, robot.getId());
         }
         if (pc.type() == ROTATE_RIGHT) {
-            rotate(robot, EAST, ROBOTS_AND_OBJECTS_MOVE, phase, true);
+            rotate(robot, EAST, ROBOTS_MOVE, phase, true);
         } else if (pc.type() == ROTATE_LEFT) {
-            rotate(robot, WEST, ROBOTS_AND_OBJECTS_MOVE, phase, true);
+            rotate(robot, WEST, ROBOTS_MOVE, phase, true);
         } else if (pc.type() == U_TURN) {
-            rotate(robot, SOUTH, ROBOTS_AND_OBJECTS_MOVE, phase, true);
+            rotate(robot, SOUTH, ROBOTS_MOVE, phase, true);
         }
     }
 
@@ -333,7 +333,7 @@ public class GameLogic {
         if (courseObject.getGlue() > 0) {
             courseObject.setGlue(courseObject.getGlue() - 1);
             if (courseObject.getGlue() == 0) {
-                die(courseObject, ROBOTS_AND_OBJECTS_MOVE, phase);
+                die(courseObject, ROBOTS_MOVE, phase);
             }
         }
     }
@@ -776,7 +776,7 @@ public class GameLogic {
                 movement = applyWaterAndOilSlick(robot, f, movement);
                 singleRobotMove(phase, robot, program, movement);
                 if (robot.isFlying()) {
-                    land(robot, ROBOTS_AND_OBJECTS_MOVE, phase);
+                    land(robot, ROBOTS_MOVE, phase);
                 }
                 program = null;
             }

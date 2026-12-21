@@ -40,6 +40,7 @@ import java.awt.Image;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.IOException;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -91,8 +92,9 @@ public class GameGui extends BaseGui implements GuiHelper {
                 end();
             }
         });
-        configureMainFrame("Circuit Chaos Course - %s - Game has not been started yet - %s"
-                                   .formatted(gameAttributes.getRegistration().getGameName(), Step.SETUP.getName()));
+        configureMainFrame(textSupplier.get("window.title")
+                                   + " - " + gameAttributes.getRegistration().getGameName()
+                                   + " - " + textSupplier.get("window.title.not_yet_started"));
         state = CourseState.GAME_INIT;
     }
 
@@ -155,17 +157,19 @@ public class GameGui extends BaseGui implements GuiHelper {
     @Override
     public void refreshCourse(Course course, String reasonForCourseChange, Step step, Integer phase, Integer subPhase, int animationSteps, UUID movingRobotId) {
         setAndClearIfEmpty(course);
-        log.debug("Received new course because '{}': {}", reasonForCourseChange, course);
-        mainFrame.setTitle("Circuit Chaos Course - %s - %s - %s".formatted(gameAttributes.getRegistration().getGameName(),
-                                                                           StringUtils.hasText(myRobotsName) ? myRobotsName : "Game has not been started yet",
-                                                                           StringUtils.hasText(reasonForCourseChange) ? reasonForCourseChange : ""));
+        String windowTitle = (StringUtils.hasText(myRobotsName) ? " - " + myRobotsName : "")
+                + (phase != null ? " - " + textSupplier.get("phase") + " " + (phase + 1) : "")
+                + (step == null ? textSupplier.get("window.title.not_yet_started") : textSupplier.get("step." + step.name().toLowerCase(Locale.ROOT)))
+                + (StringUtils.hasText(reasonForCourseChange) ? " - " + reasonForCourseChange : "");
+        log.debug("Received new course for {} : {}", windowTitle, course);
+        mainFrame.setTitle(textSupplier.get("window.title") + " - " + gameAttributes.getRegistration().getGameName() + windowTitle);
         synchronized (courseJPanel) {
             courseJPanel.arrangeElements(this, step, phase, subPhase, animationSteps, myNextCheckpoint(course));
             if (subPhase == null || state == CourseState.GAME_ENDED || step == Step.SETUP) {
                 audioSupplier.stop();
             } else if (subPhase == 0) {
-                boolean hover   = step == Step.ROBOTS_AND_OBJECTS_MOVE && isHover(movingRobotId);
-                boolean explode = step == Step.ROBOTS_AND_OBJECTS_MOVE && course.getFloor().stream().anyMatch(f -> f.getExplosiveDamage() > 0);
+                boolean hover   = step == Step.ROBOTS_MOVE && isHover(movingRobotId);
+                boolean explode = step == Step.ROBOTS_MOVE && course.getFloor().stream().anyMatch(f -> f.getExplosiveDamage() > 0);
                 playSound(step, course, hover, explode);
             }
         }
@@ -211,7 +215,7 @@ public class GameGui extends BaseGui implements GuiHelper {
                     audioSupplier.playSound(AudioConstants.TRAPDOOR);
                 }
             }
-            case ROBOTS_AND_OBJECTS_MOVE -> {
+            case ROBOTS_MOVE -> {
                 if (explode) {
                     audioSupplier.playSound(AudioConstants.EXPLOSION);
                 } else if (hover) {
@@ -230,8 +234,9 @@ public class GameGui extends BaseGui implements GuiHelper {
         }
         myRobotsName = request.getMyRobot().getName();
         myRobotsId = request.getMyRobot().getId();
-        mainFrame.setTitle("Circuit Chaos Course - %s - %s - Waiting for all to program their robots"
-                                   .formatted(gameAttributes.getRegistration().getGameName(), myRobotsName));
+        mainFrame.setTitle(textSupplier.get("window.title") + " - " + gameAttributes.getRegistration().getGameName()
+                                   + (StringUtils.hasText(myRobotsName) ? " - " + myRobotsName : "")
+                                   + textSupplier.get("window.title.waiting"));
         if (lastRevealFrame != null) {
             lastRevealFrame.setVisible(false);
         }
@@ -247,7 +252,7 @@ public class GameGui extends BaseGui implements GuiHelper {
             revealPanel.setBackground(Color.WHITE);
             GridBagLayout displayLayout = new GridBagLayout();
             JPanel        p             = new JPanel(displayLayout);
-            addComponentToPanel(new JLabel(" Phase: %s ".formatted(revealProgrammeResponse.getPhase() + 1)),
+            addComponentToPanel(new JLabel((" %s: %s ").formatted(textSupplier.get("phase"), revealProgrammeResponse.getPhase() + 1)),
                                 p, displayLayout, 1, 2, 1, GridBagConstraints.CENTER);
             Image scaledExplosion = imageSupplier.getImageIconPlain(GFX_EXPLOSION + "0").getImage()
                                                  .getScaledInstance(50, 50, Image.SCALE_SMOOTH);
@@ -275,7 +280,8 @@ public class GameGui extends BaseGui implements GuiHelper {
             }
             revealPanel.add(p);
             if (lastRevealFrame == null) {
-                lastRevealFrame = new JFrame("Circuit Chaos - %s - %s".formatted(gameAttributes.getRegistration().getGameName(), myRobotsName));
+                lastRevealFrame = new JFrame(textSupplier.get("window.title") + " - " + gameAttributes.getRegistration().getGameName()
+                                                     + (StringUtils.hasText(myRobotsName) ? " - " + myRobotsName : ""));
                 lastRevealFrame.setDefaultCloseOperation(WindowConstants.HIDE_ON_CLOSE);
                 lastRevealFrame.setLocationRelativeTo(mainFrame);
                 lastRevealFrame.setLocation(lastRevealFrame.getX() + mainFrame.getWidth() / 2,

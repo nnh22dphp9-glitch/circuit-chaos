@@ -38,7 +38,6 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.util.StringUtils;
 import org.springframework.validation.annotation.Validated;
 
 import java.time.ZonedDateTime;
@@ -94,22 +93,19 @@ public class Game {
     private int animationSteps;
 
     public void notifyCourseMayHaveChanged(Step step, Integer phase, String detail, UUID movingRobotId) {
-        String reason = (phase == null ? "" : (phase + 1) + ": ") + step.getName() + (StringUtils.hasText(detail) ? " - " + detail : "");
-        log.debug("Course may have changed: {}: {}", step.name(), reason);
         List<CourseElementStub> stubList    = CourseHandler.createCourseElementStubList(course);
         CourseProperties        courseProps = course.getProperties();
         boolean                 wait        = drawAnimation(step, phase, stubList, courseProps);
         if (elementStubs == null || wait || step == Step.SETUP) {
             if (step == Step.SETUP || !wait) {
                 for (Registration reg : watchers) {
-                    // Please note: "reason" will become part of the window title
-                    pollOrPushSwitchService.notifyOfCourseChange(reg, course, reason, step, phase, null, animationSteps, movingRobotId);
+                    pollOrPushSwitchService.notifyOfCourseChange(reg, course, detail, step, phase, null, animationSteps, movingRobotId);
                 }
             } else {
                 randomlySetFloorOrientationForDisplay();
                 for (int subPhase = 0; subPhase < animationSteps; subPhase++) {
                     for (Registration reg : watchers) {
-                        pollOrPushSwitchService.notifyOfCourseChange(reg, course, reason, step, phase, subPhase, animationSteps, movingRobotId);
+                        pollOrPushSwitchService.notifyOfCourseChange(reg, course, detail, step, phase, subPhase, animationSteps, movingRobotId);
                     }
                     Sleep.sleepForMillis(timeSettings.getTimeBetweenSteps() / animationSteps);
                 }
@@ -122,7 +118,7 @@ public class Game {
             randomlySetFloorOrientationForDisplay();
             for (int subPhase = animationSteps; subPhase < 2 * animationSteps; subPhase++) {
                 for (Registration reg : watchers) {
-                    pollOrPushSwitchService.notifyOfCourseChange(reg, course, reason, step, phase, subPhase, animationSteps, movingRobotId);
+                    pollOrPushSwitchService.notifyOfCourseChange(reg, course, detail, step, phase, subPhase, animationSteps, movingRobotId);
                 }
                 Sleep.sleepForMillis(timeSettings.getTimeBetweenSteps() / animationSteps);
             }
