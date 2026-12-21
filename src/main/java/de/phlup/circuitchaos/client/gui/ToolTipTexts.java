@@ -1,7 +1,6 @@
 package de.phlup.circuitchaos.client.gui;
 
 import de.phlup.circuitchaos.common.CourseHandler;
-import de.phlup.circuitchaos.common.enums.Direction;
 import de.phlup.circuitchaos.common.enums.Floortype;
 import de.phlup.circuitchaos.common.enums.ModuleType;
 import de.phlup.circuitchaos.common.enums.WallType;
@@ -26,22 +25,22 @@ public class ToolTipTexts {
         StringBuilder text = new StringBuilder("<html><font face=\"sans-serif\"><strong>");
         text.append(textSupplier.get("floortype." + floor.getFloortype().name().toLowerCase(Locale.ROOT)));
         if (floor.isWater()) {
-            text.append(" under water");
+            text.append(" ").append(textSupplier.get("tooltip.underwater"));
         }
         text.append("</strong>")
             .append(NEW_LINE);
         if (floor.getFloortype().isConveyorBelt()) {
-            text.append("facing ")
-                .append(floor.getFacingDirection().name())
+            text.append(textSupplier.get("tooltip.facing")).append(" ")
+                .append(textSupplier.get("direction." + floor.getFacingDirection().name().toLowerCase(Locale.ROOT)))
                 .append(NEW_LINE);
         }
         if (floor.isHasPusher()) {
-            text.append("Pusher facing ")
-                .append(floor.getPusherDirection().name())
+            text.append(textSupplier.get("tooltip.pusher_facing")).append(" ")
+                .append(textSupplier.get("direction." + floor.getPusherDirection().name().toLowerCase(Locale.ROOT)))
                 .append(NEW_LINE);
         }
         if (floor.getActiveInPhase()[0] || floor.getActiveInPhase()[1] || floor.getActiveInPhase()[2] || floor.getActiveInPhase()[3] || floor.getActiveInPhase()[4]) {
-            text.append("Active Phases: ")
+            text.append(textSupplier.get("tooltip.active_phases")).append(": ")
                 .append(floor.getActiveInPhase()[0] ? " 1 " : "")
                 .append(floor.getActiveInPhase()[1] ? " 2 " : "")
                 .append(floor.getActiveInPhase()[2] ? " 3 " : "")
@@ -50,7 +49,7 @@ public class ToolTipTexts {
                 .append(NEW_LINE);
         } else if (floor.isHasPusher() || floor.getWallNorth() == WallType.REPULSOR_FIELD || floor.getWallEast() == WallType.REPULSOR_FIELD
                 || floor.getWallSouth() == WallType.REPULSOR_FIELD || floor.getWallWest() == WallType.REPULSOR_FIELD || floor.getFloortype() == Floortype.TRAPDOOR) {
-            text.append("Active Phases: -").append(NEW_LINE);
+            text.append(textSupplier.get("tooltip.active_phases")).append(": -").append(NEW_LINE);
         }
         for (CourseObject co : CourseHandler.getObjects(course, floor.getPosition())) {
             text.append(INCREMENT).append(NEW_LINE)
@@ -69,13 +68,13 @@ public class ToolTipTexts {
     private static String getToolTipText(Robot r, TextSupplier textSupplier) {
         StringBuilder ttt = new StringBuilder()
                 .append(INCREMENT).append(NEW_LINE)
-                .append("<strong>").append(r.getName()).append("</strong>, Damage: ")
-                .append(r.getDamage()).append(", next CP: ").append(r.getNextCheckpoint());
+                .append("<strong>").append(r.getName()).append("</strong>, ").append(textSupplier.get("tooltip.damage")).append(": ")
+                .append(r.getDamage()).append(", ").append(textSupplier.get("tooltip.next_checkpoint")).append(": ").append(r.getNextCheckpoint());
         if (r.isPoweredDown()) {
-            ttt.append(" - POWERED DOWN");
+            ttt.append(" - ").append(textSupplier.get("tooltip.powered_down"));
         }
         if (r.isPowerDownAnnounced()) {
-            ttt.append(" - will power down");
+            ttt.append(" - ").append(textSupplier.get("tooltip.will_power_down"));
         }
         ttt.append(NEW_LINE);
         for (Module module : r.getModules()) {
@@ -88,11 +87,11 @@ public class ToolTipTexts {
         StringBuilder ttt = new StringBuilder()
                 .append(INCREMENT).append(INCREMENT).append("<strong>").append(textSupplier.get("module." + module.getType().name())).append("</strong>");
         if (module.getType().getStock() > 0) {
-            ttt.append(", Stock: ").append(module.getStock()).append(" / ").append(module.getType().getStock());
+            ttt.append(", ").append(textSupplier.get("tooltip.stock")).append(": ").append(module.getStock()).append(" / ").append(module.getType().getStock());
         }
         if ((!module.getActiveInPhase()[0] || !module.getActiveInPhase()[1] || !module.getActiveInPhase()[2] || !module.getActiveInPhase()[3] || !module.getActiveInPhase()[4])
                 && (module.getActiveInPhase()[0] || module.getActiveInPhase()[1] || module.getActiveInPhase()[2] || module.getActiveInPhase()[3] || module.getActiveInPhase()[4])) {
-            ttt.append(", Active Phases: ")
+            ttt.append(", ").append(textSupplier.get("tooltip.active_phases")).append(": ")
                .append(module.getActiveInPhase()[0] ? " 1 " : "")
                .append(module.getActiveInPhase()[1] ? " 2 " : "")
                .append(module.getActiveInPhase()[2] ? " 3 " : "")
@@ -100,22 +99,14 @@ public class ToolTipTexts {
                .append(module.getActiveInPhase()[4] ? " 5 " : "");
         }
         if (module.getType() == ModuleType.SHIELD) {
-            ttt.append(", Direction: ").append(getDirectionAccordingToRobot(module.getShieldDirection()[0]))
-               .append(" - ").append(getDirectionAccordingToRobot(module.getShieldDirection()[1]))
-               .append(" - ").append(getDirectionAccordingToRobot(module.getShieldDirection()[2]))
-               .append(" - ").append(getDirectionAccordingToRobot(module.getShieldDirection()[3]))
-               .append(" - ").append(getDirectionAccordingToRobot(module.getShieldDirection()[4]));
+            ttt.append(", ").append(textSupplier.get("tooltip.direction"))
+               .append(": ").append(textSupplier.get("tooltip.direction." + module.getShieldDirection()[0].name().toLowerCase(Locale.ROOT)))
+               .append(" - ").append(textSupplier.get("tooltip.direction." + module.getShieldDirection()[1].name().toLowerCase(Locale.ROOT)))
+               .append(" - ").append(textSupplier.get("tooltip.direction." + module.getShieldDirection()[2].name().toLowerCase(Locale.ROOT)))
+               .append(" - ").append(textSupplier.get("tooltip.direction." + module.getShieldDirection()[3].name().toLowerCase(Locale.ROOT)))
+               .append(" - ").append(textSupplier.get("tooltip.direction." + module.getShieldDirection()[4].name().toLowerCase(Locale.ROOT)));
         }
         return ttt.append(NEW_LINE).toString();
-    }
-
-    private static String getDirectionAccordingToRobot(Direction dir) {
-        return switch (dir) {
-            case Direction.NORTH -> "front";
-            case Direction.EAST -> "right";
-            case Direction.SOUTH -> "back";
-            case Direction.WEST -> "left";
-        };
     }
 
 }
