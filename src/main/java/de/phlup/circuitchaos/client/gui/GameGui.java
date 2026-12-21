@@ -236,7 +236,7 @@ public class GameGui extends BaseGui implements GuiHelper {
         myRobotsId = request.getMyRobot().getId();
         mainFrame.setTitle(textSupplier.get("window.title") + " - " + gameAttributes.getRegistration().getGameName()
                                    + (StringUtils.hasText(myRobotsName) ? " - " + myRobotsName : "")
-                                   + textSupplier.get("window.title.waiting"));
+                                   + " - " + textSupplier.get("window.title.waiting"));
         if (lastRevealFrame != null) {
             lastRevealFrame.setVisible(false);
         }
