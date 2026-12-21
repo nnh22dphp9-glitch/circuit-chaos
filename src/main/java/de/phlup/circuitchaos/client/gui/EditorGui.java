@@ -25,7 +25,6 @@ import org.springframework.core.io.ResourceLoader;
 import org.springframework.core.io.support.ResourcePatternResolver;
 
 import javax.swing.AbstractAction;
-import javax.swing.DefaultListCellRenderer;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
@@ -33,7 +32,6 @@ import javax.swing.JComboBox;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.JList;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
@@ -42,7 +40,6 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.BorderLayout;
-import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
@@ -214,17 +211,7 @@ public class EditorGui extends BaseGui implements GuiHelper {
         addComponentToPanel(new JLabel(imageSupplier.getImageIconPlain(GFX_LOGO_SMALL)), courseEditorPanel, layout, 0, y++, 2, GridBagConstraints.CENTER);
         addComponentToPanel(new JLabel(" "), courseEditorPanel, layout, 0, y++, 2, GridBagConstraints.WEST);
 
-        floortypeBox.setRenderer(new DefaultListCellRenderer() {
-            @Override
-            public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
-                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
-                if (value instanceof Floortype selectedFloortype) {
-                    String key = "floortype." + selectedFloortype.name().toLowerCase(Locale.ROOT);
-                    setText(textSupplier.get(key));
-                }
-                return this;
-            }
-        });
+        floortypeBox.setRenderer(new EnumListCellRenderer(textSupplier));
         for (Floortype ft : Floortype.values()) {
             floortypeBox.addItem(ft);
         }
@@ -245,9 +232,13 @@ public class EditorGui extends BaseGui implements GuiHelper {
         borderPanel.add(wallWest, BorderLayout.WEST);
         borderPanel.add(new JLabel(" "), BorderLayout.CENTER);
         addComponentToPanel(borderPanel, courseEditorPanel, layout, 1, y++, 1, GridBagConstraints.CENTER);
+        wallNorth.setRenderer(new EnumListCellRenderer(textSupplier));
         wallNorth.removeAllItems();
+        wallEast.setRenderer(new EnumListCellRenderer(textSupplier));
         wallEast.removeAllItems();
+        wallSouth.setRenderer(new EnumListCellRenderer(textSupplier));
         wallSouth.removeAllItems();
+        wallWest.setRenderer(new EnumListCellRenderer(textSupplier));
         wallWest.removeAllItems();
         for (WallType wt : WallType.values()) {
             if (wt == WallType.NONE || wt == WallType.SOLID || wt == WallType.REPULSOR_FIELD
@@ -335,7 +326,7 @@ public class EditorGui extends BaseGui implements GuiHelper {
         waterBox.setEnabled(true);
         addComponentToPanel(waterBox, courseEditorPanel, layout, 1, y++, 1, GridBagConstraints.WEST);
 
-        addComponentToPanel(new JLabel("Level: "), courseEditorPanel, layout, 0, y, 1, GridBagConstraints.WEST);
+        addComponentToPanel(new JLabel(textSupplier.get("editor.level") + ": "), courseEditorPanel, layout, 0, y, 1, GridBagConstraints.WEST);
         flowPanel = new JPanel(new FlowLayout());
         flowPanel.add(levelMinus);
         levelMinus.addActionListener(new AbstractAction() {
@@ -488,8 +479,8 @@ public class EditorGui extends BaseGui implements GuiHelper {
     public void loadCourse() {
         JFileChooser fileChooser = new JFileChooser();
         fileChooser.setCurrentDirectory(currentFileDirectory);
-        fileChooser.setDialogTitle("Choose course file to load");
-        fileChooser.setFileFilter(new FileNameExtensionFilter("course files (*.json)", "json"));
+        fileChooser.setDialogTitle(textSupplier.get("editor.load.title"));
+        fileChooser.setFileFilter(new FileNameExtensionFilter(textSupplier.get("editor.load.file_filter"), "json"));
 
         if (fileChooser.showOpenDialog(mainFrame) == APPROVE_OPTION) {
             Path path = fileChooser.getSelectedFile().toPath();
@@ -506,8 +497,8 @@ public class EditorGui extends BaseGui implements GuiHelper {
     public void saveCourse() {
         JFileChooser fileChooser = new JFileChooser();
         fileChooser.setCurrentDirectory(currentFileDirectory);
-        fileChooser.setDialogTitle("Choose the file to save your course to");
-        fileChooser.setFileFilter(new FileNameExtensionFilter("course files (*.json)", "json"));
+        fileChooser.setDialogTitle(textSupplier.get("editor.save.title"));
+        fileChooser.setFileFilter(new FileNameExtensionFilter(textSupplier.get("editor.save.file_filter"), "json"));
         if (cleanupCourse()) {
             if (fileChooser.showSaveDialog(mainFrame) == APPROVE_OPTION) {
                 Path path = fileChooser.getSelectedFile().toPath();
@@ -525,7 +516,7 @@ public class EditorGui extends BaseGui implements GuiHelper {
                                            .filter(f -> f.getFloortype() != ABYSS)
                                            .toList();
         if (nonAbyssFloors.isEmpty()) {
-            JOptionPane.showMessageDialog(mainFrame, "No floor available. Course won't be saved.");
+            JOptionPane.showMessageDialog(mainFrame, textSupplier.get("editor.save.no_floor"));
             return false;
         } else {
             Position firstFloor = nonAbyssFloors.getFirst().getPosition();
@@ -646,7 +637,7 @@ public class EditorGui extends BaseGui implements GuiHelper {
             portalTargetY.setEnabled(false);
         } else {
             CourseObject courseObject = courseObjectOptional.get();
-            ObjectType   objectType   = courseObject.getType();
+            ObjectType objectType   = courseObject.getType();
             objectBox.setSelectedItem(textSupplier.get("object." + objectType.name().toLowerCase(Locale.ROOT)));
             if (objectType.isPortal()) {
                 portalTargetX.setText("" + courseObject.getTargetPosition().x());
@@ -908,7 +899,7 @@ public class EditorGui extends BaseGui implements GuiHelper {
             Position               selectedPosition     = selectedFloor.getPosition();
             Optional<CourseObject> courseObjectOptional = CourseHandler.getObjects(course, selectedPosition).stream().findFirst();
             String                 selectedItem         = (String) objectBox.getSelectedItem();
-            if (newFloortype == ABYSS || selectedItem == null || "None".equals(selectedItem)) {
+            if (newFloortype == ABYSS || selectedItem == null || textSupplier.get("editor.object.none").equals(selectedItem)) {
                 courseObjectOptional.ifPresent(courseObject -> course.getObjects().remove(courseObject));
                 portalTargetX.setEnabled(false);
                 portalTargetY.setEnabled(false);

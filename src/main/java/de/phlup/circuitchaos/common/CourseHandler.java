@@ -1,6 +1,5 @@
 package de.phlup.circuitchaos.common;
 
-import de.phlup.circuitchaos.client.gui.TextSupplier;
 import de.phlup.circuitchaos.common.enums.Direction;
 import de.phlup.circuitchaos.common.enums.Floortype;
 import de.phlup.circuitchaos.common.enums.ObjectType;
