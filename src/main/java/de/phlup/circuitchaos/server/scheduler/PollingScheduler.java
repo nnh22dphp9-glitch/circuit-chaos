@@ -44,7 +44,11 @@ public class PollingScheduler {
         final GameGui gameGui = reg.getGameGui();
         switch (data.getType()) {
             case COURSE_CHANGE -> asyncService.refreshCourse(gameGui, data.getRequest());
-            case SHOW_MESSAGE -> asyncService.showMessage(registrationId, data.getMessage());
+            case SHOW_MESSAGE -> {
+                if (data.getMessage() != null && data.getMessage().getMessage() != null) {
+                    asyncService.showMessage(registrationId, data.getMessage().getMessage(), data.getMessage().getParameters());
+                }
+            }
             case REVEAL_PROGRAMME -> {
                 gameGui.setState(CourseState.GAME_RUNNING);
                 asyncService.revealProgramme(gameGui, data.getRevealProgrammeResponse());

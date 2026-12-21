@@ -11,10 +11,8 @@ import org.springframework.stereotype.Service;
 
 import javax.swing.JOptionPane;
 import java.awt.Component;
+import java.util.List;
 import java.util.UUID;
-
-import static de.phlup.circuitchaos.server.game.Game.AND_THE_WINNER_IS;
-import static de.phlup.circuitchaos.server.game.Game.THIS_GAME_IS_A_TIE;
 
 @Slf4j
 @Service
@@ -35,19 +33,24 @@ public class AsyncService {
     }
 
     @Async
-    public void showMessage(UUID registrationId, String message) {
+    public void showMessage(UUID registrationId, String message, List<String> parameters) {
         Component      mainFrame      = null;
         GameAttributes gameAttributes = GlobalServerAttributes.CLIENT_GAMES.get(registrationId);
         if (gameAttributes != null) {
             GameGui game = gameAttributes.getGameGui();
             if (game != null) {
                 mainFrame = game.getMainFrame();
-                if (message.startsWith(AND_THE_WINNER_IS) || THIS_GAME_IS_A_TIE.equals(message)) {
+                if ("game.winner".equals(message) || "game.tie".equals(message)) {
                     game.gameHasEnded();
                 }
+                message = game.getTextSupplier().get(message);
             }
         }
-        JOptionPane.showMessageDialog(mainFrame, message);
+        if (parameters == null || parameters.isEmpty()) {
+            JOptionPane.showMessageDialog(mainFrame, message);
+        } else {
+            JOptionPane.showMessageDialog(mainFrame, message.formatted(parameters.toArray()));
+        }
     }
 
     @Async

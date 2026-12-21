@@ -108,7 +108,7 @@ public class HelpMenuSupplier {
         floor.add(createEntry("menu.help.course_elements.floor.water", GFX_WATER + "0", GFX_WATER + "1", GFX_WATER + "2", GFX_WATER + "3"));
         courseElements.add(floor);
 
-        JMenu walls          = new JMenu(textSupplier.get("menu.help.course_elements.walls"));
+        JMenu walls = new JMenu(textSupplier.get("menu.help.course_elements.walls"));
         walls.add(createEntry("menu.help.course_elements.walls.solid", ICON_WALL_SOLID));
         walls.add(createEntry("menu.help.course_elements.walls.repulsor", ICON_WALL_REPULSOR));
         walls.add(createEntry("menu.help.course_elements.walls.one-way", ICON_WALL_ONE_WAY));
@@ -116,7 +116,7 @@ public class HelpMenuSupplier {
         walls.add(createEntry("menu.help.course_elements.walls.ramp", ICON_WALL_RAMP));
         courseElements.add(walls);
 
-        JMenu objects          = new JMenu(textSupplier.get("menu.help.course_elements.objects"));
+        JMenu objects = new JMenu(textSupplier.get("menu.help.course_elements.objects"));
         objects.add(createEntry("menu.help.course_elements.objects.glue", getGfxOfObjectType(GLUE) + "0", getGfxOfObjectType(GLUE) + "1", getGfxOfObjectType(GLUE) + "2", getGfxOfObjectType(GLUE) + "3", getGfxOfObjectType(GLUE) + "4"));
         objects.add(createEntry("menu.help.course_elements.objects.oil", getGfxOfObjectType(OIL) + "0", getGfxOfObjectType(OIL) + "1", getGfxOfObjectType(OIL) + "2", getGfxOfObjectType(OIL) + "3", getGfxOfObjectType(OIL) + "4"));
         objects.add(createEntry("menu.help.course_elements.objects.portal", getGfxOfObjectType(PORTAL_BLUE), getGfxOfObjectType(PORTAL_GREEN), getGfxOfObjectType(PORTAL_PURPLE), getGfxOfObjectType(PORTAL_RED), getGfxOfObjectType(PORTAL_YELLOW)));
@@ -189,7 +189,7 @@ public class HelpMenuSupplier {
         content.add(titleLabel, BorderLayout.NORTH);
 
         JPanel details = new JPanel(new BorderLayout(12, 0));
-        JPanel images = new JPanel();
+        JPanel images  = new JPanel();
         images.setLayout(new BoxLayout(images, BoxLayout.Y_AXIS));
         if (imagePaths != null) {
             ImageIcon menuIcon = createMenuIcon(imagePaths, images);
@@ -222,10 +222,10 @@ public class HelpMenuSupplier {
     }
 
     private Dimension getDescriptionSize(JTextArea description) {
-        int width = 360;
-        int wrapWidth = width - 32;
-        FontMetrics metrics = description.getFontMetrics(description.getFont());
-        int lineCount = 0;
+        int         width     = 360;
+        int         wrapWidth = width - 32;
+        FontMetrics metrics   = description.getFontMetrics(description.getFont());
+        int         lineCount = 0;
 
         for (String paragraph : description.getText().split("\\R", -1)) {
             if (paragraph.isEmpty()) {
@@ -234,7 +234,7 @@ public class HelpMenuSupplier {
             }
             int lineWidth = 0;
             for (String word : paragraph.split("\\s+")) {
-                int wordWidth = metrics.stringWidth(word);
+                int wordWidth      = metrics.stringWidth(word);
                 int separatorWidth = lineWidth == 0 ? 0 : metrics.charWidth(' ');
                 if (lineWidth > 0 && lineWidth + separatorWidth + wordWidth > wrapWidth) {
                     lineCount++;

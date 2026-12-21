@@ -16,7 +16,7 @@ import java.awt.Insets;
 public class CourseJPanel extends JPanel {
 
     private final ImageSupplier imageSupplier;
-    private final TextSupplier textSupplier;
+    private final TextSupplier  textSupplier;
 
     public CourseJPanel(ImageSupplier imageSupplier, TextSupplier textSupplier) {
         super(true);

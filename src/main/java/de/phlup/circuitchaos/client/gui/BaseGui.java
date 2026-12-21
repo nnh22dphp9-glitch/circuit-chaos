@@ -46,6 +46,7 @@ public abstract class BaseGui {
     protected final ResourceLoader          resourceLoader;
     protected final ResourcePatternResolver resourcePatternResolver;
     protected final ClientSettings          clientSettings;
+    @Getter
     protected final TextSupplier            textSupplier;
     protected final HelpMenuSupplier        helpMenuSupplier;
     protected final AudioSupplier           audioSupplier;

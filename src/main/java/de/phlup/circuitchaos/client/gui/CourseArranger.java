@@ -16,17 +16,14 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.swing.AbstractAction;
 import javax.swing.BoxLayout;
-import javax.swing.DefaultListCellRenderer;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.JList;
 import javax.swing.JPanel;
 import java.awt.BorderLayout;
-import java.awt.Component;
 import java.awt.Graphics2D;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -145,17 +142,7 @@ public class CourseArranger implements GuiHelper {
     private JPanel createGoalChooser() {
         JPanel panel = new JPanel(new BorderLayout());
         panel.add(new JLabel(" "), BorderLayout.NORTH);
-        goal.setRenderer(new DefaultListCellRenderer() {
-            @Override
-            public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
-                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
-                if (value instanceof Goal selectedGoal) {
-                    String key = "goal." + selectedGoal.name().toLowerCase(Locale.ROOT);
-                    setText(textSupplier.get(key));
-                }
-                return this;
-            }
-        });
+        goal.setRenderer(new EnumListCellRenderer(textSupplier));
         for (Goal g : Goal.values()) {
             goal.addItem(g);
         }

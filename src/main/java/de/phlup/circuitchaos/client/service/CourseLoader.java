@@ -1,6 +1,7 @@
 package de.phlup.circuitchaos.client.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import de.phlup.circuitchaos.client.gui.TextSupplier;
 import de.phlup.circuitchaos.common.model.CourseInfo;
 import de.phlup.circuitchaos.common.model.course.Course;
 import de.phlup.circuitchaos.common.settings.ClientSettings;
@@ -68,30 +69,28 @@ public class CourseLoader {
         }
     }
 
-    public Course loadCourse(Path path) {
+    public Course loadCourse(Path path, TextSupplier textSupplier) {
         try (InputStream inputStream = Files.newInputStream(path)) {
             return objectMapper.readValue(inputStream, Course.class);
         } catch (IOException e) {
             log.warn("Could not load course {}", path, e);
-            JOptionPane.showMessageDialog(null, "Could not load course from "
-                    + path + ". See logs for details.");
+            JOptionPane.showMessageDialog(null, textSupplier.get("editor.load.failure").formatted(path));
             return null;
         }
     }
 
-    public void saveCourse(Course course, Path path) {
+    public void saveCourse(Course course, Path path, TextSupplier textSupplier) {
         try (OutputStream outputStream = Files.newOutputStream(path)) {
             objectMapper.writerWithDefaultPrettyPrinter()
                         .writeValue(outputStream, course);
             if (course.getCheckpoints().size() < 2) {
-                JOptionPane.showMessageDialog(null, "Successfully saved the course,\nbut it contains to finishing point, so it cannot be played.");
+                JOptionPane.showMessageDialog(null, textSupplier.get("editor.save.succeed_not_playable"));
             } else {
-                JOptionPane.showMessageDialog(null, "Successfully saved the course.");
+                JOptionPane.showMessageDialog(null, textSupplier.get("editor.save.success"));
             }
         } catch (IOException e) {
             log.warn("Could not save course {}", path, e);
-            JOptionPane.showMessageDialog(null, "Could not save course to "
-                    + path + ". See logs for details.");
+            JOptionPane.showMessageDialog(null, textSupplier.get("editor.save.failure").formatted(path));
         }
     }
 

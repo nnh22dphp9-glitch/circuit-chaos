@@ -2,6 +2,7 @@ package de.phlup.circuitchaos.server.service;
 
 import de.phlup.circuitchaos.common.enums.PullType;
 import de.phlup.circuitchaos.common.enums.Step;
+import de.phlup.circuitchaos.common.model.Message;
 import de.phlup.circuitchaos.common.model.NetworkRequest;
 import de.phlup.circuitchaos.common.model.PullingData;
 import de.phlup.circuitchaos.common.model.Registration;
@@ -52,7 +53,7 @@ public class PollingService {
         }
     }
 
-    public void showMessage(Registration registration, String message) {
+    public void showMessage(Registration registration, Message message) {
         PullingData pullingData = new PullingData();
         pullingData.setType(PullType.SHOW_MESSAGE);
         pullingData.setMessage(message);

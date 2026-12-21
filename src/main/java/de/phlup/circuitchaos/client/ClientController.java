@@ -6,6 +6,7 @@ import de.phlup.circuitchaos.client.service.AsyncService;
 import de.phlup.circuitchaos.common.CircuitChaosException;
 import de.phlup.circuitchaos.common.enums.CourseState;
 import de.phlup.circuitchaos.common.model.GameAttributes;
+import de.phlup.circuitchaos.common.model.Message;
 import de.phlup.circuitchaos.common.model.NetworkRequest;
 import de.phlup.circuitchaos.common.model.RevealProgrammeResponse;
 import de.phlup.circuitchaos.server.GlobalServerAttributes;
@@ -47,16 +48,16 @@ public class ClientController {
     }
 
     /**
-     * @see de.phlup.circuitchaos.server.ServerToClientConnection showMessage(Registration, String)
+     * @see de.phlup.circuitchaos.server.ServerToClientConnection showMessage(Registration, Message)
      */
     @PostMapping("/{registrationId}/message")
     public ResponseEntity<Void> showMessage(@PathVariable("registrationId") UUID registrationId,
-                                            @RequestBody String message) {
-        if (registrationId == null || message == null) {
+                                            @RequestBody Message message) {
+        if (registrationId == null || message == null || message.getMessage() == null) {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }
         log.debug("Received showMessage request");
-        asyncService.showMessage(registrationId, message);
+        asyncService.showMessage(registrationId, message.getMessage(), message.getParameters());
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 

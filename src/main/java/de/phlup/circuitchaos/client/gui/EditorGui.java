@@ -485,7 +485,7 @@ public class EditorGui extends BaseGui implements GuiHelper {
         if (fileChooser.showOpenDialog(mainFrame) == APPROVE_OPTION) {
             Path path = fileChooser.getSelectedFile().toPath();
             currentFileDirectory = path.toFile();
-            Course loadedCourse = courseLoader.loadCourse(path);
+            Course loadedCourse = courseLoader.loadCourse(path, textSupplier);
             if (loadedCourse != null) {
                 selectedFloor = loadedCourse.getFloor().getFirst();
                 adjustSelectionToFloor();
@@ -506,7 +506,7 @@ public class EditorGui extends BaseGui implements GuiHelper {
                 if (!path.toString().toLowerCase(Locale.ROOT).endsWith(".json")) {
                     path = path.resolveSibling(path.getFileName() + ".json");
                 }
-                courseLoader.saveCourse(course, path);
+                courseLoader.saveCourse(course, path, textSupplier);
             }
         }
     }
@@ -637,7 +637,7 @@ public class EditorGui extends BaseGui implements GuiHelper {
             portalTargetY.setEnabled(false);
         } else {
             CourseObject courseObject = courseObjectOptional.get();
-            ObjectType objectType   = courseObject.getType();
+            ObjectType   objectType   = courseObject.getType();
             objectBox.setSelectedItem(textSupplier.get("object." + objectType.name().toLowerCase(Locale.ROOT)));
             if (objectType.isPortal()) {
                 portalTargetX.setText("" + courseObject.getTargetPosition().x());
