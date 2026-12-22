@@ -5,6 +5,7 @@ import de.phlup.circuitchaos.common.enums.ObjectType;
 import de.phlup.circuitchaos.common.enums.ProgramType;
 import de.phlup.circuitchaos.common.enums.WallType;
 
+import java.util.Locale;
 import java.util.Map;
 
 public interface PictureConstants {
@@ -25,6 +26,13 @@ public interface PictureConstants {
     String FOLDER_FLOOR_CONVEYOR_BELTS = FOLDER_FLOOR + "conveyor-belts/";
     String FOLDER_FLOOR_ABYSS          = FOLDER_FLOOR + "abyss/";
     String FOLDER_FLOOR_WALLS          = FOLDER_FLOOR + "walls/";
+    String FOLDER_FLOOR_WALLS_ICONS    = FOLDER_FLOOR_WALLS + "icons/";
+
+    String ICON_WALL_SOLID    = FOLDER_FLOOR_WALLS_ICONS + "wall";
+    String ICON_WALL_ONE_WAY  = FOLDER_FLOOR_WALLS_ICONS + "oneway";
+    String ICON_WALL_REPULSOR = FOLDER_FLOOR_WALLS_ICONS + "repulsor";
+    String ICON_WALL_LEDGE    = FOLDER_FLOOR_WALLS_ICONS + "ledge";
+    String ICON_WALL_RAMP     = FOLDER_FLOOR_WALLS_ICONS + "ramp";
 
     String GFX_START      = PREFIX + "start";
     String GFX_CHECKPOINT = PREFIX + "checkpoint";
@@ -49,6 +57,15 @@ public interface PictureConstants {
     String GFX_SPIN_RIGHT_BEAM = FOLDER_BEAMS + "spin-right-beam";
     String GFX_TRACTOR_BEAM    = FOLDER_BEAMS + "tractor-beam";
 
+    String ICON_GEARS_CCW     = FOLDER_FLOOR + "icons/gears-ccw";
+    String ICON_GEARS_CW      = FOLDER_FLOOR + "icons/gears-cw";
+    String ICON_LASER_1       = FOLDER_FLOOR + "icons/laser-single";
+    String ICON_LASER_2       = FOLDER_FLOOR + "icons/laser-double";
+    String ICON_LASER_3       = FOLDER_FLOOR + "icons/laser-triple";
+    String ICON_PRESSURE_BEAM = FOLDER_FLOOR + "icons/pressure-beam";
+    String ICON_TRACTOR_BEAM  = FOLDER_FLOOR + "icons/tractor-beam";
+    String ICON_PUSHER        = FOLDER_FLOOR + "icons/pusher";
+
     String GFX_OPEN_FLOOR      = FOLDER_FLOOR + "open-floor/open-floor-";
     String GFX_GEARS_SOCKET    = FOLDER_FLOOR + "gears-socket";
     String GFX_GEARS_CCW       = FOLDER_FLOOR + "gears-ccw";
@@ -62,6 +79,7 @@ public interface PictureConstants {
     String GFX_SELECTION       = FOLDER_FLOOR + "selection";
     String GFX_SWITCH          = FOLDER_FLOOR + "switch";
 
+    String ICON_ABYSS    = FOLDER_FLOOR_ABYSS + "abyss";
     String GFX_ABYSS_BG  = FOLDER_FLOOR_ABYSS + "abyss-background";
     String GFX_ABYSS_E   = FOLDER_FLOOR_ABYSS + "abyss_e";
     String GFX_ABYSS_E_N = FOLDER_FLOOR_ABYSS + "abyss_e_n";
@@ -97,6 +115,14 @@ public interface PictureConstants {
     String GFX_CONVEYOR_BELT_EXPRESS_CCW        = FOLDER_FLOOR_CONVEYOR_BELTS + "express-ccw";
     String GFX_CONVEYOR_BELT_EXPRESS_CW         = FOLDER_FLOOR_CONVEYOR_BELTS + "express-cw";
     String GFX_CONVEYOR_BELT_EXPRESS_CW_CCW     = FOLDER_FLOOR_CONVEYOR_BELTS + "express-cw-ccw";
+    String ICON_CONVEYOR_BELT_STRAIGHT          = FOLDER_FLOOR_CONVEYOR_BELTS + "icons/straight";
+    String ICON_CONVEYOR_BELT_CCW               = FOLDER_FLOOR_CONVEYOR_BELTS + "icons/ccw";
+    String ICON_CONVEYOR_BELT_CW                = FOLDER_FLOOR_CONVEYOR_BELTS + "icons/cw";
+    String ICON_CONVEYOR_BELT_CW_CCW            = FOLDER_FLOOR_CONVEYOR_BELTS + "icons/cw-ccw";
+    String ICON_CONVEYOR_BELT_EXPRESS_STRAIGHT  = FOLDER_FLOOR_CONVEYOR_BELTS + "icons/express-straight";
+    String ICON_CONVEYOR_BELT_EXPRESS_CCW       = FOLDER_FLOOR_CONVEYOR_BELTS + "icons/express-ccw";
+    String ICON_CONVEYOR_BELT_EXPRESS_CW        = FOLDER_FLOOR_CONVEYOR_BELTS + "icons/express-cw";
+    String ICON_CONVEYOR_BELT_EXPRESS_CW_CCW    = FOLDER_FLOOR_CONVEYOR_BELTS + "icons/express-cw-ccw";
 
     String GFX_ADD_ON_DISPENSER         = FOLDER_ADD_ONS + "dispenser";
     String GFX_ADD_ON_LASER             = FOLDER_ADD_ONS + "laser";
@@ -134,7 +160,7 @@ public interface PictureConstants {
     String GFX_PORTAL_TARGET_SUFFIX = "-target";
 
     static String getGfxOfModuleType(ModuleType moduleType) {
-        return FOLDER_MODULES + moduleType.getPicture();
+        return FOLDER_MODULES + moduleType.name().toLowerCase(Locale.ROOT).replace('_', '-');
     }
 
     Map<ProgramType, String> GFX_PROGRAMME = Map.of(
@@ -152,8 +178,6 @@ public interface PictureConstants {
     String GFX_PROGRAMME_NOT_SET        = FOLDER_PROGRAMME + "not-set";
     String GFX_PROGRAMME_SLOT_SUFFIX    = "-slot";
     String GFX_PROGRAMME_BLOCKED_SUFFIX = "-blocked";
-
-    String ROBOT_POSTFIX_FLYING = "-flying";
 
     String GFX_LOGO       = FOLDER_PICTURES + "logo";
     String GFX_LOGO_SMALL = FOLDER_PICTURES + "logo-small";

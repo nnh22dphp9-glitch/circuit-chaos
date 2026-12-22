@@ -2,6 +2,7 @@ package de.phlup.circuitchaos.server;
 
 import de.phlup.circuitchaos.client.ClientController;
 import de.phlup.circuitchaos.common.enums.Step;
+import de.phlup.circuitchaos.common.model.Message;
 import de.phlup.circuitchaos.common.model.NetworkRequest;
 import de.phlup.circuitchaos.common.model.Registration;
 import de.phlup.circuitchaos.common.model.RevealProgrammeResponse;
@@ -53,10 +54,10 @@ public class ServerToClientConnection {
     }
 
     /**
-     * @see ClientController showMessage(String, String)
+     * @see ClientController showMessage(String, Message)
      */
     @Async
-    public void showMessage(Registration registration, String message) {
+    public void showMessage(Registration registration, Message message) {
         log.debug("Send showMessage request");
         try {
             restClient.post()

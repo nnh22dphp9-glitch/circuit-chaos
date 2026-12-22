@@ -33,6 +33,7 @@ circuit-chaos:
     allow-others-to-start-a-game: false
     sound: true
     ssl-bundle: ""
+    language: "en"
     default-course-size-x: 900
     default-course-size-y: 880
     default-theme: "default"

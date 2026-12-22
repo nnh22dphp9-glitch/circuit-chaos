@@ -8,6 +8,7 @@ import de.phlup.circuitchaos.common.enums.Goal;
 import de.phlup.circuitchaos.common.enums.ModuleType;
 import de.phlup.circuitchaos.common.enums.ObjectType;
 import de.phlup.circuitchaos.common.enums.Step;
+import de.phlup.circuitchaos.common.model.Message;
 import de.phlup.circuitchaos.common.model.NetworkRequest;
 import de.phlup.circuitchaos.common.model.NetworkResponse;
 import de.phlup.circuitchaos.common.model.Registration;
@@ -37,11 +38,11 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.util.StringUtils;
 import org.springframework.validation.annotation.Validated;
 
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -58,9 +59,6 @@ import static de.phlup.circuitchaos.server.GlobalServerAttributes.RANDOM;
 @Data
 @RequiredArgsConstructor
 public class Game {
-
-    public static final String AND_THE_WINNER_IS  = "And The Winner Is: ";
-    public static final String THIS_GAME_IS_A_TIE = "This game is a tie.";
 
     private final PollOrPushSwitchService pollOrPushSwitchService;
     private final TimeSettings            timeSettings;
@@ -95,22 +93,19 @@ public class Game {
     private int animationSteps;
 
     public void notifyCourseMayHaveChanged(Step step, Integer phase, String detail, UUID movingRobotId) {
-        String reason = (phase == null ? "" : (phase + 1) + ": ") + step.getName() + (StringUtils.hasText(detail) ? " - " + detail : "");
-        log.debug("Course may have changed: {}: {}", step.name(), reason);
         List<CourseElementStub> stubList    = CourseHandler.createCourseElementStubList(course);
         CourseProperties        courseProps = course.getProperties();
         boolean                 wait        = drawAnimation(step, phase, stubList, courseProps);
         if (elementStubs == null || wait || step == Step.SETUP) {
             if (step == Step.SETUP || !wait) {
                 for (Registration reg : watchers) {
-                    // Please note: "reason" will become part of the window title
-                    pollOrPushSwitchService.notifyOfCourseChange(reg, course, reason, step, phase, null, animationSteps, movingRobotId);
+                    pollOrPushSwitchService.notifyOfCourseChange(reg, course, detail, step, phase, null, animationSteps, movingRobotId);
                 }
             } else {
                 randomlySetFloorOrientationForDisplay();
                 for (int subPhase = 0; subPhase < animationSteps; subPhase++) {
                     for (Registration reg : watchers) {
-                        pollOrPushSwitchService.notifyOfCourseChange(reg, course, reason, step, phase, subPhase, animationSteps, movingRobotId);
+                        pollOrPushSwitchService.notifyOfCourseChange(reg, course, detail, step, phase, subPhase, animationSteps, movingRobotId);
                     }
                     Sleep.sleepForMillis(timeSettings.getTimeBetweenSteps() / animationSteps);
                 }
@@ -123,7 +118,7 @@ public class Game {
             randomlySetFloorOrientationForDisplay();
             for (int subPhase = animationSteps; subPhase < 2 * animationSteps; subPhase++) {
                 for (Registration reg : watchers) {
-                    pollOrPushSwitchService.notifyOfCourseChange(reg, course, reason, step, phase, subPhase, animationSteps, movingRobotId);
+                    pollOrPushSwitchService.notifyOfCourseChange(reg, course, detail, step, phase, subPhase, animationSteps, movingRobotId);
                 }
                 Sleep.sleepForMillis(timeSettings.getTimeBetweenSteps() / animationSteps);
             }
@@ -187,15 +182,18 @@ public class Game {
 
     private void end(String name) {
         if (name != null) {
-            showMessage(AND_THE_WINNER_IS + name);
+            showMessage("game.winner", name);
         } else if (!gameAborted) {
-            showMessage(THIS_GAME_IS_A_TIE);
+            showMessage("game.tie");
         }
     }
 
-    private void showMessage(String message) {
+    private void showMessage(String message, String... parameters) {
         for (Registration reg : watchers) {
-            pollOrPushSwitchService.showMessage(reg, message);
+            Message messageObject = new Message();
+            messageObject.setMessage(message);
+            messageObject.setParameters(Arrays.stream(parameters).toList());
+            pollOrPushSwitchService.showMessage(reg, messageObject);
         }
     }
 
@@ -295,11 +293,11 @@ public class Game {
 
                     if (!gameAborted && log.isDebugEnabled()) {
                         for (Robot r : course.getRobots().stream().toList()) {
-                            String cheated = checkForCheating(r, robotCopies.get(r.getId()));
-                            if (StringUtils.hasText(cheated)) {
+                            Message cheated = checkForCheating(r, robotCopies.get(r.getId()));
+                            if (cheated != null) {
                                 r.setGiveUp(true);
                                 r.setOnCourse(false);
-                                showMessage(r.getName() + " was caught cheating:\n" + cheated);
+                                showMessage(cheated.getMessage(), cheated.getParameters().toArray(String[]::new));
                             } else if (r.isOnCourse()) {
                                 Programme[] p = r.getProgram();
                                 log.debug("Received program for {}: {} - {} - {} - {} - {}", r.getName(), p[0].type().name(),
@@ -322,82 +320,82 @@ public class Game {
 
     }
 
-    private String checkForCheating(Robot robot, Robot initial) {
-        if (robot.isOnCourse() != initial.isOnCourse())  {
-            return "The robot tried to get on or off the course.";
+    private Message checkForCheating(Robot robot, Robot initial) {
+        if (robot.isOnCourse() != initial.isOnCourse()) {
+            return new Message("game.cheating.on_or_off_course", List.of(initial.getName()));
         }
         List<Programme> programmes = new ArrayList<>();
-        boolean hasWeapon = false;
+        boolean         hasWeapon  = false;
         for (Module module : robot.getModules()) {
             if (!initial.hasModule(module.getType())) {
-                return "The robot tried to get a new module (" + module.getType().getModuleName() + ").";
+                return new Message("game.cheating.on_or_off_course", List.of(initial.getName(), module.getType().name()));
             }
             if (module.getType().isWeapon()) {
                 hasWeapon = true;
             }
             if (module.getStock() != initial.getModule(module.getType()).getStock()) {
-                return "The robot tried to manipulate the stock of module " + module.getType().getModuleName() + ".";
+                return new Message("game.cheating.manipulate_stock", List.of(initial.getName(), module.getType().name()));
             }
         }
         for (Module module : initial.getModules()) {
             if (!robot.hasModule(module.getType())) {
-                return "The robot tried to get rid of a module (" + module.getType().getModuleName() + ").";
+                return new Message("game.cheating.get_rid_of_module", List.of(initial.getName(), module.getType().name()));
             }
         }
-        for (int phase=0; phase<5; phase++) {
+        for (int phase = 0; phase < 5; phase++) {
             Programme step = robot.getProgram()[phase];
             if (step == null) {
-                return "All 5 phases must be programmed. Phase " + (phase + 1) + " wasn't.";
+                return new Message("game.cheating.not_all_phases_programmed", List.of(initial.getName(), "" + (phase + 1)));
             }
             if (robot.getBlocked()[phase] != initial.getBlocked()[phase]) {
-                return "Difference in blocking of phase " + (phase + 1) + ".";
+                return new Message("game.cheating.difference_in_blocking", List.of(initial.getName(), "" + (phase + 1)));
             }
             if (robot.getBlocked()[phase] && step != initial.getProgram()[phase]) {
-                return "The robot tried to reprogram the blocked phase " + (phase + 1) + ".";
+                return new Message("game.cheating.reprogram_blocked", List.of(initial.getName(), "" + (phase + 1)));
             }
             if (!robot.getBlocked()[phase]) {
                 if (!initial.getPotentialProgramme().contains(step)) {
-                    return "The robot tried to program a step with a program it wasn't supposed to.";
+                    return new Message("game.cheating.illegal_program", List.of(initial.getName()));
                 }
                 if (programmes.contains(step)) {
-                    return "The robot tried to program a step with a program he already used in an earlier phase.";
+                    return new Message("game.cheating.double_program_step", List.of(initial.getName()));
                 }
                 programmes.add(step);
             }
             if (robot.getWeapon(phase) == null && hasWeapon) {
-                return "The robot use not a weapon in phase " + (phase + 1) + ", although he has one.";
+                return new Message("game.cheating.use_no_weapon", List.of(initial.getName(), "" + (phase + 1)));
             }
             for (Module module : robot.getModules()) {
                 if (module.getType().isWeapon() && module.getActiveInPhase()[phase] && module.getType() != robot.getWeapon(phase)) {
-                    return "The robot tried to use two weapons in " + (phase + 1) + ".";
+                    return new Message("game.cheating.two_weapons", List.of(initial.getName(), "" + (phase + 1)));
                 }
             }
         }
         if (!robot.getPosition().equals(initial.getPosition()) || !robot.getPrevPosition().equals(initial.getPrevPosition())) {
-            return "The robot tried to start from another position.";
+            return new Message("game.cheating.position_changed", List.of(initial.getName()));
         }
         if (robot.getLevel() != initial.getLevel()) {
-            return "The robot tried to start from another level.";
+            return new Message("game.cheating.level_changed", List.of(initial.getName()));
         }
         if (robot.isFlying()) {
-            return "The robot tried to start flying.";
+            return new Message("game.cheating.flying", List.of(initial.getName()));
         }
         if (robot.isMayChooseDirection() != initial.isMayChooseDirection()) {
-            return "The robot tried to manipulate to choose its direction.";
+            return new Message("game.cheating.choose_direction_changed", List.of(initial.getName()));
         }
         if (!robot.isMayChooseDirection() && robot.getDirection() != initial.getDirection()) {
-            return "The robot tried to start in another direction.";
+            return new Message("game.cheating.direction_changed", List.of(initial.getName()));
         }
         if (robot.getDamage() != initial.getDamage()) {
-            return "The robot tried to manipulate its damage.";
+            return new Message("game.cheating.damage_changed", List.of(initial.getName()));
         }
-        if (!robot.getArchivePosition().equals(initial.getArchivePosition()) ||  robot.getArchiveLevel() != initial.getArchiveLevel()) {
-            return "The robot tried to manipulate its archive position or level.";
+        if (!robot.getArchivePosition().equals(initial.getArchivePosition()) || robot.getArchiveLevel() != initial.getArchiveLevel()) {
+            return new Message("game.cheating.archive_changed", List.of(initial.getName()));
         }
         if (robot.getNextCheckpoint() != initial.getNextCheckpoint()) {
-            return "The robot tried to manipulate its next checkpoint.";
+            return new Message("game.cheating.checkpoint_changed", List.of(initial.getName()));
         }
-        return "";
+        return null;
     }
 
     private String loopThroughPhases() {
@@ -455,7 +453,7 @@ public class Game {
 
     private String checkKillAllWinner() {
         if (players.isEmpty() && !gameAborted) {
-            showMessage(THIS_GAME_IS_A_TIE);
+            showMessage("game.tie");
             setGameAborted(true);
             gameLogic.setGameAborted(true);
         } else if (players.size() == 1) {

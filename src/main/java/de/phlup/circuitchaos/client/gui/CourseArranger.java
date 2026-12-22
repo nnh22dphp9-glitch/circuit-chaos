@@ -33,6 +33,7 @@ import java.awt.event.WindowEvent;
 import java.awt.image.BufferedImage;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.Locale;
 import java.util.stream.Stream;
 
 @Slf4j
@@ -41,14 +42,14 @@ public class CourseArranger implements GuiHelper {
     private static final int GLOBAL_MAX_COMPUTER_PLAYERS = 20;
 
     private final ImageSupplier imageSupplier;
-    private final JFrame        frame = new JFrame("CC");
+    private final JFrame        frame;
 
     private final JComboBox<CourseInfo> courseList      = new JComboBox<>();
     private final JComboBox<Goal>       goal            = new JComboBox<>();
     private final JComboBox<Integer>    computerPlayers = new JComboBox<>();
 
     @Getter
-    private final JButton playButton   = new JButton("Play");
+    private final JButton playButton   = new JButton();
     private final JPanel  chooserPanel = new JPanel(new BorderLayout());
     private final JLabel  regPlayers   = new JLabel(" 1 ");
     private final JLabel  regWatchers  = new JLabel(" 0 ");
@@ -56,13 +57,15 @@ public class CourseArranger implements GuiHelper {
     private final Collection<CourseInfo> courseInfos;
     private final ObjectMapper           objectMapper;
     private final ClientSettings         clientSettings;
+    private final TextSupplier           textSupplier;
 
 
-    public CourseArranger(GameGui game, GameSettings gameSettings, CourseLoader courseLoader, ObjectMapper objectMapper, ClientSettings clientSettings) {
+    public CourseArranger(GameGui game, GameSettings gameSettings, CourseLoader courseLoader, ObjectMapper objectMapper, ClientSettings clientSettings, TextSupplier textSupplier) {
         imageSupplier = game.getImageSupplier();
         courseInfos = courseLoader.loadCourses();
         this.objectMapper = objectMapper;
         this.clientSettings = clientSettings;
+        this.textSupplier = textSupplier;
 
         JPanel borderPanel = new JPanel(new BorderLayout());
         JPanel mainPanel   = new JPanel(new BorderLayout());
@@ -79,7 +82,7 @@ public class CourseArranger implements GuiHelper {
         borderPanel.add(new JLabel(new ImageIcon(new BufferedImage(10, 5, BufferedImage.TYPE_INT_ARGB))), BorderLayout.WEST);
 
         JPanel defaultModulePanel = new JPanel(new BorderLayout());
-        defaultModulePanel.add(new JLabel("Default Modules:"), BorderLayout.NORTH);
+        defaultModulePanel.add(new JLabel(textSupplier.get("course_arranger.default_modules") + ":"), BorderLayout.NORTH);
         JPanel defaultModulePanel2 = new JPanel(new BorderLayout());
         defaultModulePanel2.add(createDefaultModulePanel(clientSettings, true, false), BorderLayout.NORTH);
         defaultModulePanel2.add(createDefaultModulePanel(clientSettings, false, true), BorderLayout.CENTER);
@@ -88,6 +91,7 @@ public class CourseArranger implements GuiHelper {
         defaultModulePanel.add(createDefaultModulePanel(clientSettings, false, false), BorderLayout.EAST);
         borderPanel.add(defaultModulePanel, BorderLayout.EAST);
 
+        frame = new JFrame(textSupplier.get("window.title"));
         frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         frame.addWindowListener(new WindowAdapter() {
             @Override
@@ -107,23 +111,23 @@ public class CourseArranger implements GuiHelper {
         frame.requestFocus();
     }
 
-    private static JPanel createDefaultModulePanel(ClientSettings clientSettings, boolean isWeapon, boolean isDispenser) {
+    private JPanel createDefaultModulePanel(ClientSettings clientSettings, boolean isWeapon, boolean isDispenser) {
         JPanel defaultModulesPanel = new JPanel();
         defaultModulesPanel.setLayout(new BoxLayout(defaultModulesPanel, BoxLayout.Y_AXIS));
         defaultModulesPanel.add(new JLabel(" "));
         if (isWeapon) {
-            defaultModulesPanel.add(new JLabel("Weapons:"));
+            defaultModulesPanel.add(new JLabel(textSupplier.get("course_arranger.weapons") + ":"));
         } else if (isDispenser) {
-            defaultModulesPanel.add(new JLabel("Dispensers:"));
+            defaultModulesPanel.add(new JLabel(textSupplier.get("course_arranger.dispensers") + ":"));
         } else {
-            defaultModulesPanel.add(new JLabel("Other Modules:"));
+            defaultModulesPanel.add(new JLabel(textSupplier.get("course_arranger.other_modules") + ":"));
         }
         Stream.of(ModuleType.values())
               .filter(mt -> isWeapon == mt.isWeapon())
               .filter(mt -> isDispenser == (mt.getStock() > 0 && mt != ModuleType.EXTRA_PROGRAM && mt != ModuleType.LAYERED_ARMOR))
-              .sorted(Comparator.comparing(ModuleType::getModuleName))
+              .sorted(Comparator.comparing(ModuleType::name))
               .forEach(mt -> {
-                  JCheckBox moduleCheckBox = new JCheckBox(mt.getModuleName(), clientSettings.getDefaultModules().contains(mt.name()));
+                  JCheckBox moduleCheckBox = new JCheckBox(textSupplier.get("module." + mt.name().toLowerCase(Locale.ROOT)), clientSettings.getDefaultModules().contains(mt.name()));
                   defaultModulesPanel.add(moduleCheckBox);
                   moduleCheckBox.addActionListener(actionEvent -> {
                       if (!moduleCheckBox.isSelected()) {
@@ -139,6 +143,7 @@ public class CourseArranger implements GuiHelper {
     private JPanel createGoalChooser() {
         JPanel panel = new JPanel(new BorderLayout());
         panel.add(new JLabel(" "), BorderLayout.NORTH);
+        goal.setRenderer(new EnumListCellRenderer(textSupplier));
         for (Goal g : Goal.values()) {
             goal.addItem(g);
         }
@@ -149,7 +154,7 @@ public class CourseArranger implements GuiHelper {
 
     private JPanel createComputerPlayerChooser(int numberOfComputerPlayers) {
         JPanel panel = new JPanel(new BorderLayout());
-        panel.add(new JLabel("Number of computer players:"), BorderLayout.CENTER);
+        panel.add(new JLabel(textSupplier.get("course_arranger.number_of_computer_players") + ":"), BorderLayout.CENTER);
         for (int i = 0; i <= GLOBAL_MAX_COMPUTER_PLAYERS; i++) {
             computerPlayers.addItem(i);
         }
@@ -162,9 +167,9 @@ public class CourseArranger implements GuiHelper {
         GridBagLayout gbl   = new GridBagLayout();
         JPanel        panel = new JPanel(gbl);
         addComponentToPanel(new JLabel(" "), panel, gbl, 1, 1, 1, GridBagConstraints.WEST);
-        addComponentToPanel(new JLabel(" registered Players:     "), panel, gbl, 1, 2, 1, GridBagConstraints.WEST);
+        addComponentToPanel(new JLabel(" " + textSupplier.get("course_arranger.registered_players") + ":     "), panel, gbl, 1, 2, 1, GridBagConstraints.WEST);
         addComponentToPanel(regPlayers, panel, gbl, 2, 2, 1, GridBagConstraints.EAST);
-        addComponentToPanel(new JLabel(" registered Watchers:    "), panel, gbl, 1, 3, 1, GridBagConstraints.WEST);
+        addComponentToPanel(new JLabel(" " + textSupplier.get("course_arranger.registered_watchers") + ":     "), panel, gbl, 1, 3, 1, GridBagConstraints.WEST);
         addComponentToPanel(regWatchers, panel, gbl, 2, 3, 1, GridBagConstraints.EAST);
         addComponentToPanel(new JLabel(" "), panel, gbl, 1, 4, 1, GridBagConstraints.WEST);
         return panel;
@@ -173,7 +178,7 @@ public class CourseArranger implements GuiHelper {
     private JPanel createCourseChooser(GameGui game) {
         JPanel courseChooser = new JPanel(new BorderLayout());
         courseList.setEditable(false);
-        CourseInfo item = new CourseInfo("Choose a course!");
+        CourseInfo item = new CourseInfo(textSupplier.get("course_arranger.choose_a_course"));
         courseList.addItem(item);
         for (CourseInfo bi : courseInfos) {
             courseList.addItem(bi);
@@ -192,6 +197,7 @@ public class CourseArranger implements GuiHelper {
         });
         courseChooser.add(courseList, BorderLayout.CENTER);
 
+        playButton.setText(textSupplier.get("course_arranger.play_button"));
         playButton.addActionListener(new AbstractAction() {
             @Override
             public void actionPerformed(ActionEvent e) {

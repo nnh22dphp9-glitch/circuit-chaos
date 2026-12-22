@@ -6,28 +6,27 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum Step {
-    SETUP("Program robots"),
-    START_OF_TURN_COURSE_EFFECTS("'Start of turn' course effects"),
-    OPEN_TRAPDOORS("Open trapdoor pits and activate robots"),
-    RELEASE_DEVICES("Release devices"),
-    ROBOTS_AND_OBJECTS_MOVE("Robots and objects move"),
-    EXPRESS_CONVEYOR_BELTS_MOVE("Express conveyor belts move"),
-    CONVEYOR_BELTS_MOVE("Conveyor belts move"),
-    PUSHERS_PUSH("Pushers push"),
-    GEARS_ROTATE("Gears rotate"),
-    COURSE_MOUNTED_LASER_FIRE("Course mounted lasers fire"),
-    COURSE_MOUNTED_PRESSURE_BEAMS_FIRE("Course mounted pressure beams fire"),
-    COURSE_MOUNTED_TRACTOR_BEAMS_FIRE("Course mounted tractor beams fire"),
-    ROBOT_MOUNTED_LASER_FIRE("Robot mounted lasers fire"),
-    ROBOT_MOUNTED_PRESSURE_BEAMS_FIRE("Robot mounted pressure beams fire"),
-    ROBOT_MOUNTED_TRACTOR_BEAMS_FIRE("Robot mounted tractor beams fire"),
-    ROBOT_MOUNTED_SPIN_LEFT_BEAMS_FIRE("Robot mounted spin left beams fire"),
-    ROBOT_MOUNTED_SPIN_RIGHT_BEAMS_FIRE("Robot mounted spin right beams fire"),
-    ROBOT_MOUNTED_EXCHANGE_BEAMS_FIRE("Robot mounted exchange beams fire"),
-    TOUCH_CHECKPOINTS("Touch checkpoints"),
-    END_OF_TURN_COURSE_EFFECTS("'End of turn' course effects"),
-    GIVE_UP("Remove robot");
 
-    private final String name;
+    SETUP,
+    START_OF_TURN_COURSE_EFFECTS,
+    OPEN_TRAPDOORS,
+    RELEASE_DEVICES,
+    ROBOTS_MOVE,
+    EXPRESS_CONVEYOR_BELTS_MOVE,
+    CONVEYOR_BELTS_MOVE,
+    PUSHERS_PUSH,
+    GEARS_ROTATE,
+    COURSE_MOUNTED_LASER_FIRE,
+    COURSE_MOUNTED_PRESSURE_BEAMS_FIRE,
+    COURSE_MOUNTED_TRACTOR_BEAMS_FIRE,
+    ROBOT_MOUNTED_LASER_FIRE,
+    ROBOT_MOUNTED_PRESSURE_BEAMS_FIRE,
+    ROBOT_MOUNTED_TRACTOR_BEAMS_FIRE,
+    ROBOT_MOUNTED_SPIN_LEFT_BEAMS_FIRE,
+    ROBOT_MOUNTED_SPIN_RIGHT_BEAMS_FIRE,
+    ROBOT_MOUNTED_EXCHANGE_BEAMS_FIRE,
+    TOUCH_CHECKPOINTS,
+    END_OF_TURN_COURSE_EFFECTS,
+    GIVE_UP
 
 }

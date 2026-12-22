@@ -7,6 +7,7 @@ import de.phlup.circuitchaos.client.gui.EditorGui;
 import de.phlup.circuitchaos.client.gui.GameGui;
 import de.phlup.circuitchaos.client.gui.GuiHelper;
 import de.phlup.circuitchaos.client.gui.PictureConstants;
+import de.phlup.circuitchaos.client.gui.TextSupplier;
 import de.phlup.circuitchaos.common.CircuitChaosException;
 import de.phlup.circuitchaos.common.model.GameAttributes;
 import de.phlup.circuitchaos.common.model.GameItem;
@@ -14,7 +15,6 @@ import de.phlup.circuitchaos.common.model.Registration;
 import de.phlup.circuitchaos.common.settings.ClientSettings;
 import de.phlup.circuitchaos.common.settings.GameSettings;
 import de.phlup.circuitchaos.server.GlobalServerAttributes;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.annotation.Profile;
@@ -53,10 +53,7 @@ import java.util.UUID;
 @Slf4j
 @Service
 @Profile("!headless")
-@RequiredArgsConstructor
 public class CircuitChaosGui implements GuiHelper {
-
-    private static final String TEXT_NO_GAME_FOUND = "  ---   no preparing game found on server   ---  ";
 
     public static UUID lastRequestedNewGame;
 
@@ -68,7 +65,7 @@ public class CircuitChaosGui implements GuiHelper {
     private final AudioSupplier            audioSupplier;
     private final CourseLoader             courseLoader;
     private final ObjectMapper             objectMapper;
-
+    private final TextSupplier             textSupplier;
 
     private ImageSupplier       imageSupplier;
     private JTextArea           serverAddressInput;
@@ -76,12 +73,26 @@ public class CircuitChaosGui implements GuiHelper {
     private JButton             watchButton;
     private JButton             playButton;
 
+    public CircuitChaosGui(ResourceLoader resourceLoader, ResourcePatternResolver resourcePatternResolver, ClientSettings clientSettings,
+                           ClientToServerConnection clientToServerConnection, GameSettings gameSettings, AudioSupplier audioSupplier,
+                           CourseLoader courseLoader, ObjectMapper objectMapper) {
+        this.resourceLoader = resourceLoader;
+        this.resourcePatternResolver = resourcePatternResolver;
+        this.clientSettings = clientSettings;
+        this.clientToServerConnection = clientToServerConnection;
+        this.gameSettings = gameSettings;
+        this.audioSupplier = audioSupplier;
+        this.courseLoader = courseLoader;
+        this.objectMapper = objectMapper;
+        this.textSupplier = new TextSupplier(resourcePatternResolver, clientSettings.getLanguage());
+    }
+
     @SuppressWarnings("unused")
     @EventListener(ApplicationReadyEvent.class)
     public void initClientGUI() throws IOException {
         ClientSettings.Theme theme = determineTheme();
         this.imageSupplier = new ImageSupplier(theme, resourceLoader, resourcePatternResolver);
-        JFrame frame = new JFrame("Circuit Chaos - " + clientSettings.getOwnUrl());
+        JFrame frame = new JFrame(textSupplier.get("window.title") + " - " + clientSettings.getOwnUrl());
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setContentPane(getStartPanel());
         frame.setResizable(false);
@@ -109,13 +120,13 @@ public class CircuitChaosGui implements GuiHelper {
 
     private void addMenuBar(JFrame frame) {
         JMenuBar menuBar    = new JMenuBar();
-        JMenu    editorMenu = new JMenu("Editor");
+        JMenu    editorMenu = new JMenu(textSupplier.get("menu.editor"));
         menuBar.add(editorMenu);
-        JMenuItem showEditor = new JMenuItem("Show editor");
+        JMenuItem showEditor = new JMenuItem(textSupplier.get("menu.editor.open"));
         showEditor.setEnabled(true);
         showEditor.addActionListener(e -> {
             try {
-                new EditorGui(resourceLoader, resourcePatternResolver, clientSettings, courseLoader).open();
+                new EditorGui(resourceLoader, resourcePatternResolver, clientSettings, courseLoader, textSupplier).open();
             } catch (IOException ioe) {
                 log.error("IOException on initiating theme", ioe);
             }
@@ -127,7 +138,7 @@ public class CircuitChaosGui implements GuiHelper {
     private Container getStartPanel() {
         GridBagLayout gridBagLayout = new GridBagLayout();
         JPanel        mainPanel     = new JPanel(gridBagLayout);
-        JCheckBox     pollingBox    = new JCheckBox(" polling ");
+        JCheckBox     pollingBox    = new JCheckBox(" " + textSupplier.get("polling") + " ");
         JTextArea robotName = new JTextArea(clientSettings.getDefaultRobotNames().get(
                 GlobalServerAttributes.RANDOM.nextInt(clientSettings.getDefaultRobotNames().size())), 1, 50);
         int y = 1;
@@ -146,13 +157,13 @@ public class CircuitChaosGui implements GuiHelper {
 
     private JPanel createConnectToPreparingGamePanel(JCheckBox pollingBox, JTextArea robotName) {
         JPanel connectPanel = new JPanel(new BorderLayout());
-        connectPanel.setBorder(new TitledBorder(new LineBorder(Color.black), " Connect to a preparing game "));
+        connectPanel.setBorder(new TitledBorder(new LineBorder(Color.black), " " + textSupplier.get("connect") + " "));
         connectPanel.add(createServerRow(), BorderLayout.NORTH);
         connectPanel.add(createGameChooserRow(), BorderLayout.CENTER);
-        watchButton = new JButton("Watch");
+        watchButton = new JButton(textSupplier.get("connect.watch"));
         watchButton.addActionListener(e -> playOrWatch(true, pollingBox.isSelected(), robotName.getText().trim()));
         watchButton.setEnabled(false);
-        playButton = new JButton("Play");
+        playButton = new JButton(textSupplier.get("connect.play"));
         playButton.addActionListener(e -> playOrWatch(false, pollingBox.isSelected(), robotName.getText().trim()));
         playButton.setEnabled(false);
         JPanel panel = new JPanel(new FlowLayout());
@@ -166,23 +177,23 @@ public class CircuitChaosGui implements GuiHelper {
     private JPanel createRobotChooser(JTextArea robotName) {
         robotName.setLineWrap(false);
         JPanel robotNamePanel = new JPanel(new BorderLayout());
-        robotNamePanel.setBorder(new TitledBorder(new LineBorder(Color.black), " Robot "));
-        robotNamePanel.add(new JLabel(" Name:   "), BorderLayout.WEST);
+        robotNamePanel.setBorder(new TitledBorder(new LineBorder(Color.black), " " + textSupplier.get("robot") + " "));
+        robotNamePanel.add(new JLabel(" " + textSupplier.get("robot.name") + ":   "), BorderLayout.WEST);
         robotNamePanel.add(robotName, BorderLayout.EAST);
         return robotNamePanel;
     }
 
     private JPanel createNewGamePanel(JCheckBox pollingBox, JTextArea robotName) {
         JPanel newGamePanel = new JPanel(new BorderLayout());
-        newGamePanel.setBorder(new TitledBorder(new LineBorder(Color.black), " Create a new game "));
+        newGamePanel.setBorder(new TitledBorder(new LineBorder(Color.black), " " + textSupplier.get("create") + " "));
         JPanel newGameNamePanel = new JPanel(new BorderLayout());
-        newGameNamePanel.add(new JLabel(" Name:   "), BorderLayout.WEST);
-        JTextArea nameOfNewGame = new JTextArea("new game", 1, 50);
+        newGameNamePanel.add(new JLabel(" " + textSupplier.get("create.name") + ":   "), BorderLayout.WEST);
+        JTextArea nameOfNewGame = new JTextArea(textSupplier.get("create.name.suggestion"), 1, 50);
         nameOfNewGame.setLineWrap(false);
         newGameNamePanel.add(nameOfNewGame, BorderLayout.EAST);
         newGameNamePanel.add(new JLabel(" "), BorderLayout.SOUTH);
         newGamePanel.add(newGameNamePanel, BorderLayout.WEST);
-        JButton newGameButton = new JButton("Create");
+        JButton newGameButton = new JButton(textSupplier.get("create.create"));
         newGameButton.addActionListener(e -> startNewGame(nameOfNewGame.getText(), pollingBox.isSelected(), robotName.getText().trim()));
         newGameButton.setEnabled(true);
         newGamePanel.add(newGameButton, BorderLayout.EAST);
@@ -232,9 +243,9 @@ public class CircuitChaosGui implements GuiHelper {
 
             gameAttributes = new GameAttributes(gameId, clientRegistration, gameUrl + "/" + gameId, false);
 
-            GameGui gui = new GameGui(resourceLoader, resourcePatternResolver, audioSupplier, clientToServerConnection, gameAttributes, clientSettings);
+            GameGui gui = new GameGui(resourceLoader, resourcePatternResolver, audioSupplier, textSupplier, clientToServerConnection, gameAttributes, clientSettings);
             gameAttributes.setGameGui(gui);
-            gui.setCourseArranger(new CourseArranger(gui, gameSettings, courseLoader, objectMapper, clientSettings));
+            gui.setCourseArranger(new CourseArranger(gui, gameSettings, courseLoader, objectMapper, clientSettings, textSupplier));
         } catch (Exception exc) {
             log.error("Exception occurred - shutting game down", exc);
             if (gameAttributes != null) {
@@ -249,7 +260,7 @@ public class CircuitChaosGui implements GuiHelper {
     private void playOrWatch(boolean watchOnly, boolean pull, String robotName) {
         GameItem selectedGame = (GameItem) gameChooser.getSelectedItem();
         if (selectedGame == null || StringUtils.hasText(selectedGame.getErrorMessage())) {
-            throw new CircuitChaosException("no game selected");
+            throw new CircuitChaosException(textSupplier.get("no_game_selected"));
         }
         GameAttributes gameAttributes = null;
         try {
@@ -268,7 +279,7 @@ public class CircuitChaosGui implements GuiHelper {
             clientToServerConnection.registerAsWatcher(gameUrl, clientRegistration);
 
             gameAttributes = new GameAttributes(gameId, clientRegistration, gameUrl, watchOnly);
-            GameGui gameGui = new GameGui(resourceLoader, resourcePatternResolver, audioSupplier, clientToServerConnection, gameAttributes, clientSettings);
+            GameGui gameGui = new GameGui(resourceLoader, resourcePatternResolver, audioSupplier, textSupplier, clientToServerConnection, gameAttributes, clientSettings);
             gameAttributes.setGameGui(gameGui);
         } catch (Exception exc) {
             log.error("Exception occurred - shutting game down", exc);
@@ -283,22 +294,22 @@ public class CircuitChaosGui implements GuiHelper {
 
     private JPanel createGameChooserRow() {
         JPanel gameRow   = new JPanel(new BorderLayout());
-        JLabel gameLabel = new JLabel("   Game:   ");
+        JLabel gameLabel = new JLabel("   " + textSupplier.get("game") + ":   ");
         gameRow.add(gameLabel, BorderLayout.WEST);
         gameChooser = new JComboBox<>();
         gameChooser.setEditable(false);
-        gameChooser.addItem(new GameItem(TEXT_NO_GAME_FOUND));
+        gameChooser.addItem(new GameItem("  ---   " + textSupplier.get("no_game_found") + "  ---   "));
         gameRow.add(gameChooser, BorderLayout.CENTER);
         return gameRow;
     }
 
     private JPanel createServerRow() {
         JPanel serverRow   = new JPanel(new FlowLayout());
-        JLabel serverLabel = new JLabel("Server:   ");
+        JLabel serverLabel = new JLabel(textSupplier.get("server") + ":   ");
         serverRow.add(serverLabel);
         serverAddressInput = new JTextArea(clientSettings.getServerUrl(), 1, 50);
         serverRow.add(serverAddressInput);
-        JButton refreshButton = new JButton("Refresh");
+        JButton refreshButton = new JButton(textSupplier.get("server.refresh"));
         refreshButton.addActionListener(e -> refreshServerGames());
         serverRow.add(refreshButton);
         return serverRow;
@@ -310,7 +321,7 @@ public class CircuitChaosGui implements GuiHelper {
             Set<GameItem> allPreparingGames = clientToServerConnection.getAllPreparingGames(serverAddress);
             gameChooser.removeAllItems();
             if (allPreparingGames.isEmpty()) {
-                gameChooser.addItem(new GameItem(TEXT_NO_GAME_FOUND));
+                gameChooser.addItem(new GameItem("  ---   " + textSupplier.get("no_game_found") + "  ---   "));
                 watchButton.setEnabled(false);
                 playButton.setEnabled(false);
             } else {

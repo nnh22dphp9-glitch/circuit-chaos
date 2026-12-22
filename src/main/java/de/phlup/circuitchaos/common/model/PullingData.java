@@ -14,7 +14,7 @@ public class PullingData {
     private NetworkRequest request;
 
     // show message
-    private String message;
+    private Message message;
 
     // reveal programme
     private RevealProgrammeResponse revealProgrammeResponse;
