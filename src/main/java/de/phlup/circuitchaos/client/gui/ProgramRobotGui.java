@@ -70,7 +70,7 @@ public class ProgramRobotGui implements GuiHelper {
     private final JCheckBox[]  mechanicalArm           = new JCheckBox[]{new JCheckBox("", false), new JCheckBox("", false), new JCheckBox("", false), new JCheckBox("", false), new JCheckBox("", false)};
     private final JCheckBox[]  gyroscope               = new JCheckBox[]{new JCheckBox("", false), new JCheckBox("", false), new JCheckBox("", false), new JCheckBox("", false), new JCheckBox("", false)};
     private final JCheckBox    powerdown               = new JCheckBox("", false);
-    private final JButton      okButton                = new JButton("OK");
+    private final JButton      okButton                = new JButton();
     private final JPanel       potentialProgrammePanel = new JPanel(new FlowLayout());
     private final JPanel[]     programmePanel          = new JPanel[5];
 
@@ -354,6 +354,7 @@ public class ProgramRobotGui implements GuiHelper {
             }
         }
 
+        okButton.setText(textSupplier.get("program.ok"));
         okButton.addActionListener(new OkButtonActionListener());
         okButton.setEnabled(false);
         addComponentToPanel(okButton, panel, layout, 9, 4, 1, GridBagConstraints.CENTER);

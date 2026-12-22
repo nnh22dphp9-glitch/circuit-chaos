@@ -57,8 +57,15 @@ public interface PictureConstants {
     String GFX_SPIN_RIGHT_BEAM = FOLDER_BEAMS + "spin-right-beam";
     String GFX_TRACTOR_BEAM    = FOLDER_BEAMS + "tractor-beam";
 
-    String ICON_GEARS_CCW      = FOLDER_FLOOR + "gears-ccw-icon";
-    String ICON_GEARS_CW       = FOLDER_FLOOR + "gears-cw-icon";
+    String ICON_GEARS_CCW     = FOLDER_FLOOR + "icons/gears-ccw";
+    String ICON_GEARS_CW      = FOLDER_FLOOR + "icons/gears-cw";
+    String ICON_LASER_1       = FOLDER_FLOOR + "icons/laser-single";
+    String ICON_LASER_2       = FOLDER_FLOOR + "icons/laser-double";
+    String ICON_LASER_3       = FOLDER_FLOOR + "icons/laser-triple";
+    String ICON_PRESSURE_BEAM = FOLDER_FLOOR + "icons/pressure-beam";
+    String ICON_TRACTOR_BEAM  = FOLDER_FLOOR + "icons/tractor-beam";
+    String ICON_PUSHER        = FOLDER_FLOOR + "icons/pusher";
+
     String GFX_OPEN_FLOOR      = FOLDER_FLOOR + "open-floor/open-floor-";
     String GFX_GEARS_SOCKET    = FOLDER_FLOOR + "gears-socket";
     String GFX_GEARS_CCW       = FOLDER_FLOOR + "gears-ccw";

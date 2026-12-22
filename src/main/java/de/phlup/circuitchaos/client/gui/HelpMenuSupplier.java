@@ -116,6 +116,15 @@ public class HelpMenuSupplier {
         walls.add(createEntry("menu.help.course_elements.walls.ramp", ICON_WALL_RAMP));
         courseElements.add(walls);
 
+        JMenu mountedElements = new JMenu(textSupplier.get("menu.help.course_elements.mounted_elements"));
+        mountedElements.add(createEntry("menu.help.course_elements.mounted_elements.single_laser", ICON_LASER_1));
+        mountedElements.add(createEntry("menu.help.course_elements.mounted_elements.double_laser", ICON_LASER_2));
+        mountedElements.add(createEntry("menu.help.course_elements.mounted_elements.triple_laser", ICON_LASER_3));
+        mountedElements.add(createEntry("menu.help.course_elements.mounted_elements.pressure_beam", ICON_PRESSURE_BEAM));
+        mountedElements.add(createEntry("menu.help.course_elements.mounted_elements.tractor_beam", ICON_TRACTOR_BEAM));
+        mountedElements.add(createEntry("menu.help.course_elements.mounted_elements.pusher", ICON_PUSHER));
+        courseElements.add(mountedElements);
+
         JMenu objects = new JMenu(textSupplier.get("menu.help.course_elements.objects"));
         objects.add(createEntry("menu.help.course_elements.objects.glue", getGfxOfObjectType(GLUE) + "0", getGfxOfObjectType(GLUE) + "1", getGfxOfObjectType(GLUE) + "2", getGfxOfObjectType(GLUE) + "3", getGfxOfObjectType(GLUE) + "4"));
         objects.add(createEntry("menu.help.course_elements.objects.oil", getGfxOfObjectType(OIL) + "0", getGfxOfObjectType(OIL) + "1", getGfxOfObjectType(OIL) + "2", getGfxOfObjectType(OIL) + "3", getGfxOfObjectType(OIL) + "4"));

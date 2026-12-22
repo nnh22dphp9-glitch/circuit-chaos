@@ -42,7 +42,7 @@ public class CourseArranger implements GuiHelper {
     private static final int GLOBAL_MAX_COMPUTER_PLAYERS = 20;
 
     private final ImageSupplier imageSupplier;
-    private final JFrame        frame = new JFrame("CC");
+    private final JFrame        frame;
 
     private final JComboBox<CourseInfo> courseList      = new JComboBox<>();
     private final JComboBox<Goal>       goal            = new JComboBox<>();
@@ -91,6 +91,7 @@ public class CourseArranger implements GuiHelper {
         defaultModulePanel.add(createDefaultModulePanel(clientSettings, false, false), BorderLayout.EAST);
         borderPanel.add(defaultModulePanel, BorderLayout.EAST);
 
+        frame = new JFrame(textSupplier.get("window.title"));
         frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         frame.addWindowListener(new WindowAdapter() {
             @Override
