@@ -95,13 +95,33 @@ public abstract class BaseGui {
     }
 
     protected void refreshLanguage() {
-        zoom.setText(textSupplier.get("menu.zoom"));
-        languageMenu.setText(textSupplier.get("menu.language"));
-        helpMenuSupplier.getHelpMenu().setText(textSupplier.get("menu.help"));
+        if (zoom != null) {
+            zoom.setText(textSupplier.get("menu.zoom"));
+        }
+        rebuildLanguageMenu();
+        helpMenuSupplier.rebuildHelpMenu();
+        if (helpMenuSupplier.getHelpMenu() != null) {
+            helpMenuSupplier.getHelpMenu().setText(textSupplier.get("menu.help"));
+        }
+        rebuildMenuBar();
+    }
+
+    protected void rebuildMenuBar() {
+        // Subclasses rebuild their menu bars after a global language change.
     }
 
     protected JMenu createLanguageSelectorMenu() {
         languageMenu = new JMenu(textSupplier.get("menu.language"));
+        rebuildLanguageMenu();
+        return languageMenu;
+    }
+
+    private void rebuildLanguageMenu() {
+        if (languageMenu == null) {
+            return;
+        }
+        languageMenu.setText(textSupplier.get("menu.language"));
+        languageMenu.removeAll();
         ButtonGroup languageGroup = new ButtonGroup();
 
         LANGUAGES.forEach((code, language) -> {
@@ -110,13 +130,11 @@ public abstract class BaseGui {
             item.addActionListener(event -> {
                 clientSettings.setLanguage(code);
                 textSupplier.setLanguage(code);
-                helpMenuSupplier.rebuildHelpMenu();
             });
             languageGroup.add(item);
             languageMenu.add(item);
         });
 
-        return languageMenu;
     }
 
     private ClientSettings.Theme determineTheme() {
