@@ -101,9 +101,11 @@ public class GameGui extends BaseGui implements GuiHelper {
     @Override
     protected void refreshLanguage() {
         super.refreshLanguage();
-        gameMenu.setText(textSupplier.get("menu.game"));
-        soundMenuItem.setText(textSupplier.get("menu.game.sound"));
-        giveUpAndCloseMenuItem.setText(textSupplier.get("menu.game.give_up_and_close"));
+    }
+
+    @Override
+    protected void rebuildMenuBar() {
+        addMenuBar(mainFrame, soundMenuItem.isSelected());
     }
 
     private void addMenuBar(JFrame frame, boolean sound) {

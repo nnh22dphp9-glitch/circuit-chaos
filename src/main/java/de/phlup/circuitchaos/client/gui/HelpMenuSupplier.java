@@ -80,16 +80,16 @@ public class HelpMenuSupplier {
     }
 
     private JMenu createProgramCardsHelpMenu() {
-        JMenu programCards = new JMenu(textSupplier.get("menu.help.program_cards"));
-        programCards.add(createEntry("menu.help.program_cards.move_1", GFX_PROGRAMME.get(ProgramType.MOVE_1), GFX_PROGRAMME.get(ProgramType.MOVE_1) + GFX_PROGRAMME_SLOT_SUFFIX, GFX_PROGRAMME.get(ProgramType.MOVE_1) + GFX_PROGRAMME_BLOCKED_SUFFIX));
-        programCards.add(createEntry("menu.help.program_cards.move_2", GFX_PROGRAMME.get(ProgramType.MOVE_2), GFX_PROGRAMME.get(ProgramType.MOVE_2) + GFX_PROGRAMME_SLOT_SUFFIX, GFX_PROGRAMME.get(ProgramType.MOVE_2) + GFX_PROGRAMME_BLOCKED_SUFFIX));
-        programCards.add(createEntry("menu.help.program_cards.move_3", GFX_PROGRAMME.get(ProgramType.MOVE_3), GFX_PROGRAMME.get(ProgramType.MOVE_3) + GFX_PROGRAMME_SLOT_SUFFIX, GFX_PROGRAMME.get(ProgramType.MOVE_3) + GFX_PROGRAMME_BLOCKED_SUFFIX));
-        programCards.add(createEntry("menu.help.program_cards.move_4", GFX_PROGRAMME.get(ProgramType.MOVE_4), GFX_PROGRAMME.get(ProgramType.MOVE_4) + GFX_PROGRAMME_SLOT_SUFFIX, GFX_PROGRAMME.get(ProgramType.MOVE_4) + GFX_PROGRAMME_BLOCKED_SUFFIX));
-        programCards.add(createEntry("menu.help.program_cards.backup", GFX_PROGRAMME.get(ProgramType.BACKUP), GFX_PROGRAMME.get(ProgramType.BACKUP) + GFX_PROGRAMME_SLOT_SUFFIX, GFX_PROGRAMME.get(ProgramType.BACKUP) + GFX_PROGRAMME_BLOCKED_SUFFIX));
-        programCards.add(createEntry("menu.help.program_cards.backup_2", GFX_PROGRAMME.get(ProgramType.BACKUP_2), GFX_PROGRAMME.get(ProgramType.BACKUP_2) + GFX_PROGRAMME_SLOT_SUFFIX, GFX_PROGRAMME.get(ProgramType.BACKUP_2) + GFX_PROGRAMME_BLOCKED_SUFFIX));
-        programCards.add(createEntry("menu.help.program_cards.rotate_left", GFX_PROGRAMME.get(ProgramType.ROTATE_LEFT), GFX_PROGRAMME.get(ProgramType.ROTATE_LEFT) + GFX_PROGRAMME_SLOT_SUFFIX, GFX_PROGRAMME.get(ProgramType.ROTATE_LEFT) + GFX_PROGRAMME_BLOCKED_SUFFIX));
-        programCards.add(createEntry("menu.help.program_cards.rotate_right", GFX_PROGRAMME.get(ProgramType.ROTATE_RIGHT), GFX_PROGRAMME.get(ProgramType.ROTATE_RIGHT) + GFX_PROGRAMME_SLOT_SUFFIX, GFX_PROGRAMME.get(ProgramType.ROTATE_RIGHT) + GFX_PROGRAMME_BLOCKED_SUFFIX));
-        programCards.add(createEntry("menu.help.program_cards.u_turn", GFX_PROGRAMME.get(ProgramType.U_TURN), GFX_PROGRAMME.get(ProgramType.U_TURN) + GFX_PROGRAMME_SLOT_SUFFIX, GFX_PROGRAMME.get(ProgramType.U_TURN) + GFX_PROGRAMME_BLOCKED_SUFFIX));
+        JMenu programCards = new JMenu(textSupplier.get("menu.help.program_instructions"));
+        programCards.add(createEntry("menu.help.program_instructions.move_1", GFX_PROGRAMME.get(ProgramType.MOVE_1), GFX_PROGRAMME.get(ProgramType.MOVE_1) + GFX_PROGRAMME_SLOT_SUFFIX, GFX_PROGRAMME.get(ProgramType.MOVE_1) + GFX_PROGRAMME_BLOCKED_SUFFIX));
+        programCards.add(createEntry("menu.help.program_instructions.move_2", GFX_PROGRAMME.get(ProgramType.MOVE_2), GFX_PROGRAMME.get(ProgramType.MOVE_2) + GFX_PROGRAMME_SLOT_SUFFIX, GFX_PROGRAMME.get(ProgramType.MOVE_2) + GFX_PROGRAMME_BLOCKED_SUFFIX));
+        programCards.add(createEntry("menu.help.program_instructions.move_3", GFX_PROGRAMME.get(ProgramType.MOVE_3), GFX_PROGRAMME.get(ProgramType.MOVE_3) + GFX_PROGRAMME_SLOT_SUFFIX, GFX_PROGRAMME.get(ProgramType.MOVE_3) + GFX_PROGRAMME_BLOCKED_SUFFIX));
+        programCards.add(createEntry("menu.help.program_instructions.move_4", GFX_PROGRAMME.get(ProgramType.MOVE_4), GFX_PROGRAMME.get(ProgramType.MOVE_4) + GFX_PROGRAMME_SLOT_SUFFIX, GFX_PROGRAMME.get(ProgramType.MOVE_4) + GFX_PROGRAMME_BLOCKED_SUFFIX));
+        programCards.add(createEntry("menu.help.program_instructions.backup", GFX_PROGRAMME.get(ProgramType.BACKUP), GFX_PROGRAMME.get(ProgramType.BACKUP) + GFX_PROGRAMME_SLOT_SUFFIX, GFX_PROGRAMME.get(ProgramType.BACKUP) + GFX_PROGRAMME_BLOCKED_SUFFIX));
+        programCards.add(createEntry("menu.help.program_instructions.backup_2", GFX_PROGRAMME.get(ProgramType.BACKUP_2), GFX_PROGRAMME.get(ProgramType.BACKUP_2) + GFX_PROGRAMME_SLOT_SUFFIX, GFX_PROGRAMME.get(ProgramType.BACKUP_2) + GFX_PROGRAMME_BLOCKED_SUFFIX));
+        programCards.add(createEntry("menu.help.program_instructions.rotate_left", GFX_PROGRAMME.get(ProgramType.ROTATE_LEFT), GFX_PROGRAMME.get(ProgramType.ROTATE_LEFT) + GFX_PROGRAMME_SLOT_SUFFIX, GFX_PROGRAMME.get(ProgramType.ROTATE_LEFT) + GFX_PROGRAMME_BLOCKED_SUFFIX));
+        programCards.add(createEntry("menu.help.program_instructions.rotate_right", GFX_PROGRAMME.get(ProgramType.ROTATE_RIGHT), GFX_PROGRAMME.get(ProgramType.ROTATE_RIGHT) + GFX_PROGRAMME_SLOT_SUFFIX, GFX_PROGRAMME.get(ProgramType.ROTATE_RIGHT) + GFX_PROGRAMME_BLOCKED_SUFFIX));
+        programCards.add(createEntry("menu.help.program_instructions.u_turn", GFX_PROGRAMME.get(ProgramType.U_TURN), GFX_PROGRAMME.get(ProgramType.U_TURN) + GFX_PROGRAMME_SLOT_SUFFIX, GFX_PROGRAMME.get(ProgramType.U_TURN) + GFX_PROGRAMME_BLOCKED_SUFFIX));
         return programCards;
     }
 
