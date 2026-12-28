@@ -20,7 +20,7 @@ circuit-chaos:
       time-to-show-explosions: 500
       question-timeout: 7200_000
       sleep-time-between-answer-polling: 100
-      animation-steps: 20
+      animation-steps: 10
   server:
     clean-game-list-scheduler:
       start-delay-seconds: 1800

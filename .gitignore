@@ -26,6 +26,8 @@ nbdist/
 bin/
 doc/
 releases/
+log/
 /~$*.xlsx
 /temp/
 courses/*.json
+*.log

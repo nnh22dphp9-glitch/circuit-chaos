@@ -12,8 +12,9 @@ Ziel: Tatsächliches Engine-Verhalten und KI-relevante technische Konsequenzen d
 - `src/main/java/de/phlup/circuitchaos/server/player/Player.java`: Aktivierung, Schaden, Schutzmodule, Pit-Stop.
 - `src/main/java/de/phlup/circuitchaos/server/game/Shooter.java`: Zielermittlung und Auswahl der robotermontierten Waffe.
 - `src/main/java/de/phlup/circuitchaos/server/game/Game.java`: tatsächliche Auflösung von Waffen, Bewegung und freigesetzten Geräten.
-- `src/main/java/de/phlup/circuitchaos/server/player/ComputerMoveInfo.java`: aktuelle Simulation und Heuristik der KI.
-- `src/main/java/de/phlup/circuitchaos/server/player/ComputerPlayer.java`: Programmauswahl und Bewertung.
+- `src/main/java/de/phlup/circuitchaos/server/player/computer/MoveInfo.java`: unabhängige Kandidatensimulation und Ergebnisdaten der KI.
+- `src/main/java/de/phlup/circuitchaos/server/player/computer/WeaponEvaluator.java`: phasenweise Waffenauswahl anhand der Engine-Zielermittlung.
+- `src/main/java/de/phlup/circuitchaos/server/player/computer/MoveEvaluator.java` und `ComputerPlayer.java`: FINISH- und KILL_ALL-Bewertung sowie Programmauswahl.
 
 ## 2. Bereits festgestellte Grundregeln
 
@@ -22,7 +23,8 @@ Ziel: Tatsächliches Engine-Verhalten und KI-relevante technische Konsequenzen d
 - Die Waffe wird vor der Programmausführung für die jeweilige Phase ausgewählt; während der Ausführung kann die Auswahl nicht mehr geändert werden. Die Reihenfolge der Prüfungen in `Shooter` ist deshalb keine strategische Auswahl zwischen mehreren Waffen: Ein `Shooter` sollte nur die für diese Phase ausgewählte Waffe erhalten bzw. eindeutig daraus ableiten. Die Schnittstelle sollte diese Vorentscheidung möglichst explizit machen.
 - Pit-Stop: In Phase 4 ruft die Engine `Player.arriveAtPitStop()` auf. Das vergibt ein neues Modul und repariert einen Schadenspunkt, falls Schaden vorhanden ist. Das ist ein eigenständiger taktischer Vorteil und darf nicht entfernt werden, nur weil ein anderes Spielziel gewählt ist.
 - Für `Goal.KILL_ALL` bedeutet Tod Ausscheiden: `Player.hasLost()` prüft `dieCounter > 0`; `takeDamage` erhöht den Schaden und entfernt den Roboter bei 10 Schaden.
-- `ComputerMoveInfo` simuliert derzeit primär den eigenen Roboter. Die Gegnersuche `probableTargets` ist eine geometrische Näherung (Richtung und Entfernung bis 4 Felder), keine Simulation tatsächlicher Schüsse. Sie prüft aktuell nicht, ob eine passende Waffe vorhanden/aktiv ist und ignoriert Waffentyp, Schutz, Hindernisse und gegnerische Bewegungsvorhersagen. Daher ist sie keine belastbare Trefferwahrscheinlichkeit.
+- `MoveInfo` simuliert jeden Kandidaten über den normalen `GameLogic`-Phasenablauf. Dazu gehören Bewegungsmodule, Gerätefreisetzung, Kursbewegungen, Fallen, Checkpoints, Minen und Strahlen. Pro Gegner werden zwei Szenarien bewertet: das zuletzt gespeicherte Programm sowie ein zufälliger Zug aus einer simulierten Potential-Program-Hand. Die Handgröße ist `9 - Schaden + EXTRA_PROGRAM-Stock`; die Schrittverteilung folgt `Programme.create(...)`, einschließlich Overdrive und Reverse Drive. Blockierte Register behalten in beiden Szenarien ihren alten Schritt. Beide Szenarien werden einmal vor der Kandidatensuche erzeugt und für alle eigenen Kandidaten wiederverwendet. Die Kandidatenbewertung mittelt die Ergebnisse. Modulaktivierungen starten mit den Standardwerten der Engine, weil neue Waffenauswahl und manuelle Aktivierungen unbekannt sind.
+- `WeaponEvaluator` wählt vor jeder simulierten Phase eine vorhandene Beam-Waffe anhand der Engine-Zielermittlung. `KILL_ALL` bewertet simulierte Ausschaltungen und tatsächlich verbleibenden Schaden an Gegnern; `probableTargets` bleibt eine grobe Heuristik für den Gleichstand.
 
 ## 3. Waffen und Strahlmodule – Codeverhalten
 
@@ -73,18 +75,15 @@ Ziel: Tatsächliches Engine-Verhalten und KI-relevante technische Konsequenzen d
 
 ## 5. Auffälligkeiten für die KI
 
-1. `ComputerMoveInfo.probableTargets` zählt geometrische Ziele ohne Waffenausstattung oder aktive Phase. Das kann einen Roboter ohne Waffe fälschlich für einen Angriff belohnen.
-2. Die Heuristik bildet weder die unterschiedlichen Waffeneffekte noch tatsächliche Zielermittlung, Deckung, Schutz, Level oder Push-/Pull-Folgen ab.
-3. Die Simulation muss Modulbesitz, Phase, Munition und Status aus dem aktuellen Zustand verwenden. Es darf kein eingebauter Standardlaser angenommen werden.
-4. Der Pit-Stop ist ein eigenständiger positiver Faktor: +1 Reparatur (falls beschädigt) und ein neues Modul. Er bleibt auch bei `KILL_ALL` relevant.
-5. Die Simulation ist noch keine gemeinsame Rundensimulation aller Roboter. Für verlässliche Vorhersagen müssen gegnerische Programme und deren Interaktionen später explizit einbezogen werden.
+1. `probableTargets` bleibt eine grobe Geometrie-Heuristik und sollte nicht als Trefferwahrscheinlichkeit interpretiert werden.
+2. Die Auswahl der Gegner aus ihrer Potential-Program-Hand ist unbekannt. Die zwei aktuellen Szenarien mitteln das letzte Programm mit einer zufällig gezogenen plausiblen Alternative. Weitere Szenarien erhöhen den Aufwand annähernd linear.
+3. Der Pit-Stop ist ein eigenständiger positiver Faktor: Er repariert einen Schadenspunkt (falls vorhanden) und vergibt ein neues Modul. Er bleibt auch bei `KILL_ALL` relevant.
 
 ## 6. Nächste Schritte
 
-1. Die phasenweise Waffenwahl der Computer-KI anhand der tatsächlichen Spielsituationen weiter verfeinern; die erste Implementierung simuliert die Beam-Auflösung mit der Engine und behandelt Ramming Armor separat vor der Bewegung.
-2. Danach Geräte/Fallen einzeln prüfen (Auslösezeitpunkt, Aktivierungsdauer, Munition, Auswirkungen auf andere Roboter).
-3. Anschließend defensive und Bewegungsmodule mit der Simulation vergleichen.
-4. Erst nach dem Regelabgleich die KI-Bewertung ändern. Keine Änderungen an Spielregeln allein aufgrund dieser Dokumentation.
+1. Die KI-Bewertung anhand tatsächlicher Spielsituationen weiter verfeinern. Die Simulation verwendet bereits den Engine-Ablauf für Waffen, Geräte/Fallen und defensive sowie Bewegungsmodule.
+2. `KILL_ALL`-Entscheidungen mit den in der Simulation festgestellten Ausschaltungen und Schadensfolgen vergleichen; Gegnerprogramme bleiben dabei eine Unsicherheit.
+3. Erst danach weitere Bewertungsgewichte und Szenarien für unbekannte Gegnerprogramme anpassen. Keine Änderungen an Spielregeln allein aufgrund dieser Dokumentation.
 
 
 ## 7. Erledigte Auffälligkeit: Schadensquelle
