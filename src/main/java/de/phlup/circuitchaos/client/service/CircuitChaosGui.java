@@ -6,6 +6,7 @@ import de.phlup.circuitchaos.client.gui.CourseArranger;
 import de.phlup.circuitchaos.client.gui.EditorGui;
 import de.phlup.circuitchaos.client.gui.GameGui;
 import de.phlup.circuitchaos.client.gui.GuiHelper;
+import de.phlup.circuitchaos.client.gui.HelpMenuSupplier;
 import de.phlup.circuitchaos.client.gui.PictureConstants;
 import de.phlup.circuitchaos.client.gui.TextSupplier;
 import de.phlup.circuitchaos.common.CircuitChaosException;
@@ -34,6 +35,7 @@ import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
+import javax.swing.JRadioButtonMenuItem;
 import javax.swing.JTextArea;
 import javax.swing.border.LineBorder;
 import javax.swing.border.TitledBorder;
@@ -45,6 +47,7 @@ import java.awt.Graphics2D;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.image.BufferedImage;
+import java.beans.PropertyChangeListener;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.Set;
@@ -68,6 +71,19 @@ public class CircuitChaosGui implements GuiHelper {
     private final TextSupplier             textSupplier;
 
     private ImageSupplier       imageSupplier;
+    private JFrame              mainFrame;
+    private JCheckBox           pollingBox;
+    private TitledBorder        connectBorder;
+    private TitledBorder        robotBorder;
+    private TitledBorder        createBorder;
+    private JLabel              robotNameLabel;
+    private JLabel              newGameNameLabel;
+    private JLabel              gameLabel;
+    private JLabel              serverLabel;
+    private JButton             newGameButton;
+    private JButton             refreshButton;
+    private JTextArea           newGameNameInput;
+    private String              currentNewGameNameSuggestion;
     private JTextArea           serverAddressInput;
     private JComboBox<GameItem> gameChooser;
     private JButton             watchButton;
@@ -92,13 +108,21 @@ public class CircuitChaosGui implements GuiHelper {
     public void initClientGUI() throws IOException {
         ClientSettings.Theme theme = determineTheme();
         this.imageSupplier = new ImageSupplier(theme, resourceLoader, resourcePatternResolver);
-        JFrame frame = new JFrame(textSupplier.get("window.title") + " - " + clientSettings.getOwnUrl());
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setContentPane(getStartPanel());
-        frame.setResizable(false);
-        addMenuBar(frame);
-        frame.pack();
-        frame.setVisible(true);
+        mainFrame = new JFrame(textSupplier.get("window.title") + " - " + clientSettings.getOwnUrl());
+        mainFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        mainFrame.setContentPane(getStartPanel());
+        mainFrame.setResizable(false);
+        rebuildMenuBar();
+        mainFrame.pack();
+        mainFrame.setVisible(true);
+        PropertyChangeListener languageChangeListener = evt -> refreshLanguage();
+        textSupplier.addLanguageChangeListener(languageChangeListener);
+        mainFrame.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent e) {
+                textSupplier.removeLanguageChangeListener(languageChangeListener);
+            }
+        });
         refreshServerGames();
     }
 
@@ -118,7 +142,7 @@ public class CircuitChaosGui implements GuiHelper {
         return theme;
     }
 
-    private void addMenuBar(JFrame frame) {
+    private void rebuildMenuBar() {
         JMenuBar menuBar    = new JMenuBar();
         JMenu    editorMenu = new JMenu(textSupplier.get("menu.editor"));
         menuBar.add(editorMenu);
@@ -132,13 +156,87 @@ public class CircuitChaosGui implements GuiHelper {
             }
         });
         editorMenu.add(showEditor);
-        frame.setJMenuBar(menuBar);
+        menuBar.add(createLanguageMenu());
+        menuBar.add(new HelpMenuSupplier(imageSupplier, textSupplier).createHelpMenu());
+        mainFrame.setJMenuBar(menuBar);
+    }
+
+    private JMenu createLanguageMenu() {
+        JMenu                   menu  = new JMenu(textSupplier.get("menu.language"));
+        javax.swing.ButtonGroup group = new javax.swing.ButtonGroup();
+        TextSupplier.LANGUAGES.forEach((code, language) -> {
+            JRadioButtonMenuItem item = new JRadioButtonMenuItem(language.getProperty("language.name"));
+            item.setSelected(code.equals(clientSettings.getLanguage()));
+            item.addActionListener(event -> {
+                clientSettings.setLanguage(code);
+                textSupplier.setLanguage(code);
+            });
+            group.add(item);
+            menu.add(item);
+        });
+        return menu;
+    }
+
+    private void refreshLanguage() {
+        mainFrame.setTitle(textSupplier.get("window.title") + " - " + clientSettings.getOwnUrl());
+        if (connectBorder != null) {
+            connectBorder.setTitle(" " + textSupplier.get("connect") + " ");
+        }
+        if (robotBorder != null) {
+            robotBorder.setTitle(" " + textSupplier.get("robot") + " ");
+        }
+        if (createBorder != null) {
+            createBorder.setTitle(" " + textSupplier.get("create") + " ");
+        }
+        if (pollingBox != null) {
+            pollingBox.setText(" " + textSupplier.get("polling") + " ");
+        }
+        if (robotNameLabel != null) {
+            robotNameLabel.setText(" " + textSupplier.get("robot.name") + ":   ");
+        }
+        if (newGameNameLabel != null) {
+            newGameNameLabel.setText(" " + textSupplier.get("create.name") + ":   ");
+        }
+        if (newGameButton != null) {
+            newGameButton.setText(textSupplier.get("create.create"));
+        }
+        if (watchButton != null) {
+            watchButton.setText(textSupplier.get("connect.watch"));
+        }
+        if (playButton != null) {
+            playButton.setText(textSupplier.get("connect.play"));
+        }
+        if (gameLabel != null) {
+            gameLabel.setText("   " + textSupplier.get("game") + ":   ");
+        }
+        if (serverLabel != null) {
+            serverLabel.setText(textSupplier.get("server") + ":   ");
+        }
+        if (refreshButton != null) {
+            refreshButton.setText(textSupplier.get("server.refresh"));
+        }
+        if (newGameNameInput != null && newGameNameInput.getText().equals(currentNewGameNameSuggestion)) {
+            currentNewGameNameSuggestion = textSupplier.get("create.name.suggestion");
+            newGameNameInput.setText(currentNewGameNameSuggestion);
+        }
+        if (gameChooser != null && gameChooser.getItemCount() == 1) {
+            GameItem item = gameChooser.getItemAt(0);
+            if (item.getErrorMessage() != null && item.getErrorMessage().startsWith("  ---")) {
+                gameChooser.removeAllItems();
+                gameChooser.addItem(new GameItem("  ---   " + textSupplier.get("no_game_found") + "  ---   "));
+            }
+        }
+        rebuildMenuBar();
+        // The main window is fixed-size. Re-pack it because longer translated
+        // labels change the preferred sizes of its panels and input rows.
+        mainFrame.pack();
+        mainFrame.repaint();
     }
 
     private Container getStartPanel() {
         GridBagLayout gridBagLayout = new GridBagLayout();
         JPanel        mainPanel     = new JPanel(gridBagLayout);
-        JCheckBox     pollingBox    = new JCheckBox(" " + textSupplier.get("polling") + " ");
+        pollingBox = new JCheckBox(" " + textSupplier.get("polling") + " ");
         JTextArea robotName = new JTextArea(clientSettings.getDefaultRobotNames().get(
                 GlobalServerAttributes.RANDOM.nextInt(clientSettings.getDefaultRobotNames().size())), 1, 50);
         int y = 1;
@@ -157,7 +255,8 @@ public class CircuitChaosGui implements GuiHelper {
 
     private JPanel createConnectToPreparingGamePanel(JCheckBox pollingBox, JTextArea robotName) {
         JPanel connectPanel = new JPanel(new BorderLayout());
-        connectPanel.setBorder(new TitledBorder(new LineBorder(Color.black), " " + textSupplier.get("connect") + " "));
+        connectBorder = new TitledBorder(new LineBorder(Color.black), " " + textSupplier.get("connect") + " ");
+        connectPanel.setBorder(connectBorder);
         connectPanel.add(createServerRow(), BorderLayout.NORTH);
         connectPanel.add(createGameChooserRow(), BorderLayout.CENTER);
         watchButton = new JButton(textSupplier.get("connect.watch"));
@@ -177,24 +276,29 @@ public class CircuitChaosGui implements GuiHelper {
     private JPanel createRobotChooser(JTextArea robotName) {
         robotName.setLineWrap(false);
         JPanel robotNamePanel = new JPanel(new BorderLayout());
-        robotNamePanel.setBorder(new TitledBorder(new LineBorder(Color.black), " " + textSupplier.get("robot") + " "));
-        robotNamePanel.add(new JLabel(" " + textSupplier.get("robot.name") + ":   "), BorderLayout.WEST);
+        robotBorder = new TitledBorder(new LineBorder(Color.black), " " + textSupplier.get("robot") + " ");
+        robotNamePanel.setBorder(robotBorder);
+        robotNameLabel = new JLabel(" " + textSupplier.get("robot.name") + ":   ");
+        robotNamePanel.add(robotNameLabel, BorderLayout.WEST);
         robotNamePanel.add(robotName, BorderLayout.EAST);
         return robotNamePanel;
     }
 
     private JPanel createNewGamePanel(JCheckBox pollingBox, JTextArea robotName) {
         JPanel newGamePanel = new JPanel(new BorderLayout());
-        newGamePanel.setBorder(new TitledBorder(new LineBorder(Color.black), " " + textSupplier.get("create") + " "));
+        createBorder = new TitledBorder(new LineBorder(Color.black), " " + textSupplier.get("create") + " ");
+        newGamePanel.setBorder(createBorder);
         JPanel newGameNamePanel = new JPanel(new BorderLayout());
-        newGameNamePanel.add(new JLabel(" " + textSupplier.get("create.name") + ":   "), BorderLayout.WEST);
-        JTextArea nameOfNewGame = new JTextArea(textSupplier.get("create.name.suggestion"), 1, 50);
-        nameOfNewGame.setLineWrap(false);
-        newGameNamePanel.add(nameOfNewGame, BorderLayout.EAST);
+        newGameNameLabel = new JLabel(" " + textSupplier.get("create.name") + ":   ");
+        newGameNamePanel.add(newGameNameLabel, BorderLayout.WEST);
+        newGameNameInput = new JTextArea(textSupplier.get("create.name.suggestion"), 1, 50);
+        currentNewGameNameSuggestion = textSupplier.get("create.name.suggestion");
+        newGameNameInput.setLineWrap(false);
+        newGameNamePanel.add(newGameNameInput, BorderLayout.EAST);
         newGameNamePanel.add(new JLabel(" "), BorderLayout.SOUTH);
         newGamePanel.add(newGameNamePanel, BorderLayout.WEST);
-        JButton newGameButton = new JButton(textSupplier.get("create.create"));
-        newGameButton.addActionListener(e -> startNewGame(nameOfNewGame.getText(), pollingBox.isSelected(), robotName.getText().trim()));
+        newGameButton = new JButton(textSupplier.get("create.create"));
+        newGameButton.addActionListener(e -> startNewGame(newGameNameInput.getText(), pollingBox.isSelected(), robotName.getText().trim()));
         newGameButton.setEnabled(true);
         newGamePanel.add(newGameButton, BorderLayout.EAST);
         return newGamePanel;
@@ -293,8 +397,8 @@ public class CircuitChaosGui implements GuiHelper {
     }
 
     private JPanel createGameChooserRow() {
-        JPanel gameRow   = new JPanel(new BorderLayout());
-        JLabel gameLabel = new JLabel("   " + textSupplier.get("game") + ":   ");
+        JPanel gameRow = new JPanel(new BorderLayout());
+        gameLabel = new JLabel("   " + textSupplier.get("game") + ":   ");
         gameRow.add(gameLabel, BorderLayout.WEST);
         gameChooser = new JComboBox<>();
         gameChooser.setEditable(false);
@@ -304,12 +408,12 @@ public class CircuitChaosGui implements GuiHelper {
     }
 
     private JPanel createServerRow() {
-        JPanel serverRow   = new JPanel(new FlowLayout());
-        JLabel serverLabel = new JLabel(textSupplier.get("server") + ":   ");
+        JPanel serverRow = new JPanel(new FlowLayout());
+        serverLabel = new JLabel(textSupplier.get("server") + ":   ");
         serverRow.add(serverLabel);
         serverAddressInput = new JTextArea(clientSettings.getServerUrl(), 1, 50);
         serverRow.add(serverAddressInput);
-        JButton refreshButton = new JButton(textSupplier.get("server.refresh"));
+        refreshButton = new JButton(textSupplier.get("server.refresh"));
         refreshButton.addActionListener(e -> refreshServerGames());
         serverRow.add(refreshButton);
         return serverRow;

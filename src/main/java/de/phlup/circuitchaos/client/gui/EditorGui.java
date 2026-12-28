@@ -465,6 +465,13 @@ public class EditorGui extends BaseGui implements GuiHelper {
     }
 
     @Override
+    protected void rebuildMenuBar() {
+        addMenuBar(mainFrame);
+        mainFrame.setTitle(textSupplier.get("window.title.editor"));
+        editorFrame.setTitle(textSupplier.get("window.title.editor"));
+    }
+
+    @Override
     public void refreshCourse(Course course, String reasonForCourseChange, Step step, Integer phase, Integer subPhase, int animationSteps, UUID movingRobotId) {
         setAndClearIfEmpty(course);
         redrawAll();
